@@ -1,22 +1,33 @@
 package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.entity.Producto;
+import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Venta;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
+import com.petsalud.backendpetsalud.repository.RecompensaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.repository.VentaRepository;
-import com.petsalud.backendpetsalud.service.VentaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class VentaServiceImpl implements VentaService {
+
+    /** Programa de recompensas: 1 punto por cada $1.000 de compra. */
+    static final BigDecimal MONTO_POR_PUNTO = new BigDecimal("1000");
 
     @Autowired
     private VentaRepository ventaRepository;
@@ -27,37 +38,72 @@ public class VentaServiceImpl implements VentaService {
     @Autowired
     private ProductoRepository productoRepository;
 
+    @Autowired
+    private RecompensaRepository recompensaRepository;
+
     @Override
+    @Transactional
     public Venta realizarVenta(Long usuarioId, List<Long> productosIds) {
+        if (productosIds == null || productosIds.isEmpty()) {
+            throw new IllegalArgumentException("La venta debe incluir al menos un producto");
+        }
+
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
 
-        List<Producto> productos = productoRepository.findAllById(productosIds);
+        // Cantidad solicitada por producto (permite comprar varias unidades del mismo)
+        Map<Long, Long> cantidades = productosIds.stream()
+                .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()));
 
-        if (productos.size() != productosIds.size()) {
+        Map<Long, Producto> productos = productoRepository.findAllById(new ArrayList<>(cantidades.keySet())).stream()
+                .collect(Collectors.toMap(Producto::getId, Function.identity()));
+        if (productos.size() != cantidades.size()) {
             throw new IllegalArgumentException("Algunos productos no fueron encontrados");
         }
 
-        BigDecimal total = BigDecimal.ZERO;
-        for (Producto producto : productos) {
-            if (producto.getStock() <= 0) {
+        // 1) Validar stock de TODOS los productos antes de modificar cualquiera
+        for (Map.Entry<Long, Long> item : cantidades.entrySet()) {
+            Producto producto = productos.get(item.getKey());
+            if (producto.getStock() == null || producto.getStock() < item.getValue()) {
                 throw new IllegalArgumentException("El producto " + producto.getNombre() + " no tiene stock disponible");
             }
-            // Restar stock
-            producto.setStock(producto.getStock() - 1);
-            productoRepository.save(producto);
-
-            total = total.add(producto.getPrecio());
         }
 
-        Venta venta = Venta.builder()
+        // 2) Descontar stock, calcular total y armar el detalle
+        BigDecimal total = BigDecimal.ZERO;
+        List<Producto> detalle = new ArrayList<>();
+        for (Map.Entry<Long, Long> item : cantidades.entrySet()) {
+            Producto producto = productos.get(item.getKey());
+            int cantidad = item.getValue().intValue();
+            producto.setStock(producto.getStock() - cantidad);
+            productoRepository.save(producto);
+            total = total.add(producto.getPrecio().multiply(BigDecimal.valueOf(cantidad)));
+            for (int i = 0; i < cantidad; i++) {
+                detalle.add(producto);
+            }
+        }
+
+        Venta venta = ventaRepository.save(Venta.builder()
                 .usuario(usuario)
-                .productos(productos)
+                .productos(detalle)
                 .total(total)
                 .fecha(LocalDateTime.now())
-                .build();
+                .build());
 
-        return ventaRepository.save(venta);
+        acumularPuntos(usuario, total);
+        return venta;
+    }
+
+    private void acumularPuntos(Usuario usuario, BigDecimal total) {
+        int puntos = total.divide(MONTO_POR_PUNTO, 0, RoundingMode.DOWN).intValue();
+        if (puntos > 0) {
+            recompensaRepository.save(Recompensa.builder()
+                    .usuario(usuario)
+                    .puntos(puntos)
+                    .descripcion("Puntos por compra")
+                    .fecha(LocalDateTime.now())
+                    .build());
+        }
     }
 
     @Override
@@ -75,4 +121,3 @@ public class VentaServiceImpl implements VentaService {
         return ventaRepository.findAll();
     }
 }
-

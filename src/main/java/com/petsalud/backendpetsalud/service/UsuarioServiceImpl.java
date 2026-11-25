@@ -3,7 +3,9 @@ package com.petsalud.backendpetsalud.service;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+import com.petsalud.backendpetsalud.entity.Rol;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +17,9 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
     public Usuario registrarUsuario(Usuario usuario) {
         // Verificar si el email ya está registrado
@@ -22,6 +27,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (usuarioExistente.isPresent()) {
             throw new IllegalArgumentException("El email ya está registrado");
         }
+        // El registro público siempre crea clientes: evita que alguien se autoasigne ADMIN o VETERINARIO
+        usuario.setRol(Rol.CLIENTE);
+        // Nunca almacenar contraseñas en texto plano
+        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
         return usuarioRepository.save(usuario);
     }
 
