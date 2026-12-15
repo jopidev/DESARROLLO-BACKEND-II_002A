@@ -92,6 +92,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -102,6 +109,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -112,6 +126,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -145,16 +166,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Datos invalidos",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "200" : {
             "description" : "Perfil actualizado",
             "content" : {
@@ -165,12 +176,39 @@
               }
             }
           },
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/usuarios/{id}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -181,6 +219,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -191,6 +236,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -223,6 +275,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -233,6 +292,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -243,6 +309,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios/{id}"
                 }
               }
             }
@@ -311,6 +384,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -321,6 +401,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -331,6 +418,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -371,6 +465,26 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/productos/{id}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Producto actualizado",
             "content" : {
@@ -381,22 +495,19 @@
               }
             }
           },
-          "400" : {
-            "description" : "Datos invalidos",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -407,6 +518,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -417,6 +535,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -449,6 +574,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -459,6 +591,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -469,6 +608,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos/{id}"
                 }
               }
             }
@@ -502,6 +648,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/{id}/leida"
                 }
               }
             }
@@ -512,6 +665,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/{id}/leida"
                 }
               }
             }
@@ -522,6 +682,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/{id}/leida"
                 }
               }
             }
@@ -610,6 +777,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -620,6 +794,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -630,6 +811,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -675,6 +863,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/mascotas/{id}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -695,6 +893,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -705,6 +910,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -715,6 +927,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -747,6 +966,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -757,6 +983,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -767,6 +1000,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas/{id}"
                 }
               }
             }
@@ -819,6 +1059,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/citas/{id}/estado",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -829,6 +1079,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/{id}/estado"
                 }
               }
             }
@@ -839,6 +1096,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/{id}/estado"
                 }
               }
             }
@@ -849,6 +1113,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/{id}/estado"
                 }
               }
             }
@@ -903,6 +1174,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -913,6 +1191,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -923,6 +1208,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -962,16 +1254,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Lista vacia o producto inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "201" : {
             "description" : "Venta registrada",
             "content" : {
@@ -1027,12 +1309,39 @@
               }
             }
           },
+          "400" : {
+            "description" : "Lista vacia o producto inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/ventas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -1043,6 +1352,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -1053,6 +1369,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/ventas"
                 }
               }
             }
@@ -1079,6 +1402,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1089,6 +1419,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1099,6 +1436,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1137,6 +1481,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/usuarios",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -1147,6 +1501,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1157,6 +1518,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1167,6 +1535,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios"
                 }
               }
             }
@@ -1203,6 +1578,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1213,6 +1595,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1223,6 +1612,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1260,6 +1656,26 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Puntos invalidos o usuario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Recompensa registrada",
             "content" : {
@@ -1300,22 +1716,19 @@
               }
             }
           },
-          "400" : {
-            "description" : "Puntos invalidos o usuario inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1326,6 +1739,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1336,6 +1756,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}"
                 }
               }
             }
@@ -1361,6 +1788,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1371,6 +1805,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1381,6 +1822,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1410,16 +1858,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Datos invalidos (precio/stock negativo, HTML en texto)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "201" : {
             "description" : "Producto creado",
             "content" : {
@@ -1454,12 +1892,39 @@
               }
             }
           },
+          "400" : {
+            "description" : "Datos invalidos (precio/stock negativo, HTML en texto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/productos",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1470,6 +1935,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1480,6 +1952,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos"
                 }
               }
             }
@@ -1516,6 +1995,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1526,6 +2012,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1536,6 +2029,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1579,6 +2079,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -1599,6 +2109,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1609,6 +2126,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1619,6 +2143,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}"
                 }
               }
             }
@@ -1655,6 +2186,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1665,6 +2203,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1675,6 +2220,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1715,6 +2267,26 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Datos invalidos o propietario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Mascota registrada",
             "content" : {
@@ -1769,22 +2341,19 @@
               }
             }
           },
-          "400" : {
-            "description" : "Datos invalidos o propietario inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1795,6 +2364,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1805,6 +2381,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas/propietario/{propietarioId}"
                 }
               }
             }
@@ -1859,6 +2442,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -1869,6 +2459,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -1879,6 +2476,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -1934,6 +2538,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/expedientes",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -1996,6 +2610,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -2006,6 +2627,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -2016,6 +2644,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/expedientes"
                 }
               }
             }
@@ -2079,6 +2714,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2089,6 +2731,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2099,6 +2748,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2158,6 +2814,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/citas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -2235,6 +2901,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2245,6 +2918,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2255,6 +2935,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas"
                 }
               }
             }
@@ -2279,16 +2966,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Datos invalidos, password debil, HTML en campos o email duplicado",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "201" : {
             "description" : "Cliente registrado (sin password en la respuesta)",
             "content" : {
@@ -2299,12 +2976,39 @@
               }
             }
           },
+          "400" : {
+            "description" : "Datos invalidos, password debil, HTML en campos o email duplicado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/auth/registro",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "500" : {
             "description" : "Error interno (sin detalles tecnicos)",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/auth/registro"
                 }
               }
             }
@@ -2353,12 +3057,36 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Email o password con formato invalido",
+          "401" : {
+            "description" : "Credenciales invalidas (mensaje generico)",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Credenciales invalidas",
+                  "ruta" : "/api/auth/login"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 429,
+                  "error" : "Cuenta bloqueada temporalmente",
+                  "mensaje" : "Demasiados intentos fallidos. Intente nuevamente en 15 minutos",
+                  "ruta" : "/api/auth/login"
                 }
               }
             }
@@ -2399,22 +3127,22 @@
               }
             }
           },
-          "401" : {
-            "description" : "Credenciales invalidas (mensaje generico)",
+          "400" : {
+            "description" : "Email o password con formato invalido",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
-          "429" : {
-            "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/auth/login",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -2425,6 +3153,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/auth/login"
                 }
               }
             }
@@ -2515,6 +3250,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/ventas/{id}"
                 }
               }
             }
@@ -2525,6 +3267,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/ventas/{id}"
                 }
               }
             }
@@ -2535,6 +3284,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/ventas/{id}"
                 }
               }
             }
@@ -2571,6 +3327,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/ventas/usuario/{usuarioId}"
                 }
               }
             }
@@ -2581,6 +3344,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/ventas/usuario/{usuarioId}"
                 }
               }
             }
@@ -2591,6 +3361,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/ventas/usuario/{usuarioId}"
                 }
               }
             }
@@ -2621,6 +3398,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/usuarios/me"
                 }
               }
             }
@@ -2631,6 +3415,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/usuarios/me"
                 }
               }
             }
@@ -2641,6 +3432,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/usuarios/me"
                 }
               }
             }
@@ -2667,6 +3465,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/recompensas"
                 }
               }
             }
@@ -2677,6 +3482,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/recompensas"
                 }
               }
             }
@@ -2687,6 +3499,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/recompensas"
                 }
               }
             }
@@ -2760,6 +3579,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2770,6 +3596,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2780,6 +3613,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2812,6 +3652,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2822,6 +3669,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2832,6 +3686,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/recompensas/{id}"
                 }
               }
             }
@@ -2869,6 +3730,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos/stock-bajo"
                 }
               }
             }
@@ -2879,6 +3747,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos/stock-bajo"
                 }
               }
             }
@@ -2889,6 +3764,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos/stock-bajo"
                 }
               }
             }
@@ -2925,6 +3807,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/productos/categoria"
                 }
               }
             }
@@ -2935,6 +3824,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/productos/categoria"
                 }
               }
             }
@@ -2945,6 +3841,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/productos/categoria"
                 }
               }
             }
@@ -2989,6 +3892,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -2999,6 +3909,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -3009,6 +3926,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -3041,6 +3965,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -3051,6 +3982,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -3061,6 +3999,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/{id}"
                 }
               }
             }
@@ -3097,6 +4042,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}/no-leidas"
                 }
               }
             }
@@ -3107,6 +4059,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}/no-leidas"
                 }
               }
             }
@@ -3117,6 +4076,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/usuario/{usuarioId}/no-leidas"
                 }
               }
             }
@@ -3143,6 +4109,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/mascotas"
                 }
               }
             }
@@ -3153,6 +4126,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/mascotas"
                 }
               }
             }
@@ -3163,6 +4143,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/mascotas"
                 }
               }
             }
@@ -3249,6 +4236,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3259,6 +4253,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3269,6 +4270,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3301,6 +4309,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3311,6 +4326,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3321,6 +4343,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/expedientes/{id}"
                 }
               }
             }
@@ -3358,6 +4387,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/expedientes/mascota/{mascotaId}"
                 }
               }
             }
@@ -3368,6 +4404,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/expedientes/mascota/{mascotaId}"
                 }
               }
             }
@@ -3378,6 +4421,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/expedientes/mascota/{mascotaId}"
                 }
               }
             }
@@ -3403,6 +4453,9 @@
           "example" : 1
         } ],
         "responses" : {
+          "404" : {
+            "description" : "La cita no existe"
+          },
           "200" : {
             "description" : "Cita encontrada",
             "content" : {
@@ -3470,15 +4523,19 @@
               }
             }
           },
-          "404" : {
-            "description" : "La cita no existe"
-          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3489,6 +4546,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3499,6 +4563,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3531,6 +4602,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3541,6 +4619,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3551,6 +4636,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/{id}"
                 }
               }
             }
@@ -3588,6 +4680,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/veterinario/{veterinarioId}"
                 }
               }
             }
@@ -3598,6 +4697,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/veterinario/{veterinarioId}"
                 }
               }
             }
@@ -3608,6 +4714,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/veterinario/{veterinarioId}"
                 }
               }
             }
@@ -3644,6 +4757,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/mascota/{mascotaId}"
                 }
               }
             }
@@ -3654,6 +4774,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/mascota/{mascotaId}"
                 }
               }
             }
@@ -3664,6 +4791,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/mascota/{mascotaId}"
                 }
               }
             }
@@ -3703,6 +4837,16 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/citas/entre-fechas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
                 }
               }
             }
@@ -3719,6 +4863,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/citas/entre-fechas"
                 }
               }
             }
@@ -3729,6 +4880,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/citas/entre-fechas"
                 }
               }
             }
@@ -3739,6 +4897,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/citas/entre-fechas"
                 }
               }
             }
@@ -3773,6 +4938,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/auditoria/resumen"
                 }
               }
             }
@@ -3783,6 +4955,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/auditoria/resumen"
                 }
               }
             }
@@ -3793,6 +4972,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/auditoria/resumen"
                 }
               }
             }
@@ -3838,6 +5024,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/auditoria/eventos"
                 }
               }
             }
@@ -3848,6 +5041,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/auditoria/eventos"
                 }
               }
             }
@@ -3858,6 +5058,13 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/auditoria/eventos"
                 }
               }
             }
@@ -3891,6 +5098,39 @@
             "maxLength" : 150,
             "minLength" : 0,
             "type" : "string"
+          }
+        }
+      },
+      "Usuario" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "writeOnly" : true
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
           }
         }
       },
@@ -3937,39 +5177,6 @@
           }
         },
         "description" : "Formato uniforme de error de la API PetSalud"
-      },
-      "Usuario" : {
-        "required" : [ "email" ],
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "email" : {
-            "maxLength" : 120,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "password" : {
-            "type" : "string",
-            "writeOnly" : true
-          },
-          "nombre" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "apellido" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "rol" : {
-            "type" : "string",
-            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
-          }
-        }
       },
       "Producto" : {
         "required" : [ "nombre", "precio", "stock" ],

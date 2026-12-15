@@ -20,6 +20,7 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -90,8 +91,6 @@ public class OpenApiConfig {
         return openApi -> {
             Map<String, Schema> esquemas = ModelConverters.getInstance().read(ErrorRespuesta.class);
             esquemas.forEach((nombre, esquema) -> openApi.getComponents().addSchemas(nombre, esquema));
-            Content errorJson = new Content().addMediaType("application/json",
-                    new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErrorRespuesta")));
             if (openApi.getPaths() == null) {
                 return;
             }
@@ -102,17 +101,52 @@ public class OpenApiConfig {
                     operacion.setResponses(respuestas);
                 }
                 if (!ruta.startsWith("/api/auth")) {
-                    agregar(respuestas, "401", "No autenticado: falta el token JWT o es invalido/expirado", errorJson);
-                    agregar(respuestas, "403", "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece", errorJson);
+                    agregar(respuestas, "401", "No autenticado: falta el token JWT o es invalido/expirado");
+                    agregar(respuestas, "403", "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece");
                 }
-                agregar(respuestas, "500", "Error interno (sin detalles tecnicos)", errorJson);
+                agregar(respuestas, "500", "Error interno (sin detalles tecnicos)");
+                // Ejemplo propio para cada codigo de error (evita que todos muestren el mismo ejemplo del esquema)
+                respuestas.forEach((codigo, respuesta) -> asignarEjemploDeError(ruta, codigo, respuesta));
             }));
         };
     }
 
-    private static void agregar(ApiResponses respuestas, String codigo, String descripcion, Content contenido) {
+    private static final Map<String, String[]> ERRORES = Map.of(
+            "400", new String[]{"Bad Request", "Datos de entrada invalidos"},
+            "401", new String[]{"No autorizado", "Se requiere autenticacion"},
+            "403", new String[]{"Prohibido", "No tiene permisos para este recurso"},
+            "404", new String[]{"Not Found", "Recurso no encontrado"},
+            "409", new String[]{"Conflict", "Conflicto de datos"},
+            "429", new String[]{"Cuenta bloqueada temporalmente", "Demasiados intentos fallidos. Intente nuevamente en 15 minutos"},
+            "500", new String[]{"Internal Server Error", "Error interno del servidor"});
+
+    private static void asignarEjemploDeError(String ruta, String codigo, ApiResponse respuesta) {
+        String[] datos = ERRORES.get(codigo);
+        if (datos == null || respuesta.getContent() == null) {
+            return;
+        }
+        MediaType json = respuesta.getContent().get("application/json");
+        if (json == null || json.getExample() != null || (json.getExamples() != null && !json.getExamples().isEmpty())) {
+            return;
+        }
+        Map<String, Object> ejemplo = new LinkedHashMap<>();
+        ejemplo.put("fecha", "2026-12-14T23:10:05.123Z");
+        ejemplo.put("status", Integer.parseInt(codigo));
+        ejemplo.put("error", datos[0]);
+        ejemplo.put("mensaje", "401".equals(codigo) && ruta.startsWith("/api/auth") ? "Credenciales invalidas" : datos[1]);
+        ejemplo.put("ruta", ruta);
+        if ("400".equals(codigo)) {
+            ejemplo.put("errores", Map.of("nombre", "no debe estar vacio"));
+        }
+        json.setExample(ejemplo);
+    }
+
+    private static void agregar(ApiResponses respuestas, String codigo, String descripcion) {
         if (!respuestas.containsKey(codigo)) {
-            respuestas.addApiResponse(codigo, new ApiResponse().description(descripcion).content(contenido));
+            // Contenido nuevo por respuesta: cada una recibe luego su propio ejemplo
+            Content errorJson = new Content().addMediaType("application/json",
+                    new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErrorRespuesta")));
+            respuestas.addApiResponse(codigo, new ApiResponse().description(descripcion).content(errorJson));
         }
     }
 }

@@ -117,6 +117,11 @@ class HateoasOpenApiIntegracionTest {
                 .andExpect(jsonPath("$.paths['/api/citas/{id}'].get.responses['404']").exists())
                 .andExpect(jsonPath("$.paths['/api/ventas'].get.responses['403']").exists())
                 .andExpect(jsonPath("$.paths['/api/expedientes'].get.responses['401']").exists())
+                // cada codigo de error tiene su propio ejemplo coherente
+                .andExpect(jsonPath("$.paths['/api/auth/login'].post.responses['429'].content['application/json'].example.status").value(429))
+                .andExpect(jsonPath("$.paths['/api/auth/login'].post.responses['401'].content['application/json'].example.mensaje").value("Credenciales invalidas"))
+                .andExpect(jsonPath("$.paths['/api/citas'].get.responses['401'].content['application/json'].example.status").value(401))
+                .andExpect(jsonPath("$.paths['/api/citas'].get.responses['403'].content['application/json'].example.status").value(403))
                 .andReturn();
 
         // Exporta el contrato (formateado) para importarlo en Postman y versionarlo junto al codigo

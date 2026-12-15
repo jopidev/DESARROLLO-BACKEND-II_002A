@@ -40,3 +40,8 @@ logs/
 .env
 *.p12
 *.jks
+
+### Archivos locales de Postman ###
+.postman/
+postman/
+docs/PetSalud - OpenAPI y HATEOAS/
