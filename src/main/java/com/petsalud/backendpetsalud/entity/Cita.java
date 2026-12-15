@@ -3,6 +3,7 @@ package com.petsalud.backendpetsalud.entity;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,6 +13,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
+@Relation(itemRelation = "cita", collectionRelation = "citas")
 @Table(name = "citas")
 @Data
 @Builder

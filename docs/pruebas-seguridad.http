@@ -36,3 +36,38 @@ POST {{base}}/api/auth/registro
 Content-Type: application/json
 
 { "email": "nuevo@petsalud.cl", "password": "Segura#2025", "nombre": "Nuevo", "rol": "GERENTE" }
+
+### ===================== Semana 8: OpenAPI + HATEOAS =====================
+
+### 8. Contrato OpenAPI (publico)
+GET {{base}}/v3/api-docs
+
+### 9. Login EMPLEADO
+# @name loginEmpleado
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "empleado@petsalud.cl", "password": "Empleado#2025" }
+
+### 10. GET /api/citas -> coleccion HAL con _embedded y _links
+GET {{base}}/api/citas
+Authorization: Bearer {{loginEmpleado.response.body.token}}
+
+### 11. GET /api/citas/1 como CLIENTE -> sin enlace actualizar-estado
+GET {{base}}/api/citas/1
+Authorization: Bearer {{loginCliente.response.body.token}}
+
+### 12. GET /api/expedientes -> enlaces a mascota, historial y citas
+GET {{base}}/api/expedientes
+Authorization: Bearer {{loginEmpleado.response.body.token}}
+
+### 13. Login GERENTE + GET /api/ventas -> un enlace "producto" por producto
+# @name loginGerente
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "gerente@petsalud.cl", "password": "Gerente#2025" }
+
+###
+GET {{base}}/api/ventas
+Authorization: Bearer {{loginGerente.response.body.token}}

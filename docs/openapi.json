@@ -1,0 +1,4340 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "API Backend Clinica Veterinaria PetSalud",
+    "description" : "API REST de la Clinica Veterinaria PetSalud: mascotas, citas, expedientes medicos, productos, ventas, recompensas y notificaciones.\n\n**Autenticacion:** obtenga un token con `POST /api/auth/login` y presione **Authorize** para enviarlo como `Bearer <token>`.\n\n**HATEOAS:** las respuestas usan HAL (`application/hal+json`). Cada recurso incluye `_links` con su URL (`self`), los recursos relacionados y las acciones disponibles segun el rol del usuario. Las colecciones devuelven los elementos en `_embedded`.\n\n**Roles:** CLIENTE (solo sus datos), EMPLEADO (atencion e inventario) y GERENTE (administracion, reportes y auditoria).",
+    "contact" : {
+      "name" : "Grupo PetSalud - Desarrollo Backend II",
+      "url" : "https://github.com/jopidev/DESARROLLO-BACKEND-II_002A"
+    },
+    "license" : {
+      "name" : "Uso academico - Duoc UC"
+    },
+    "version" : "v1.2.0"
+  },
+  "externalDocs" : {
+    "description" : "Especificacion HAL (Hypertext Application Language)",
+    "url" : "https://stateless.group/hal_specification.html"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "Autenticacion",
+    "description" : "Login y registro publico de clientes"
+  }, {
+    "name" : "Mascotas",
+    "description" : "Gestion de mascotas y su propietario"
+  }, {
+    "name" : "Citas",
+    "description" : "Agendamiento y seguimiento de citas medicas"
+  }, {
+    "name" : "Expedientes medicos",
+    "description" : "Diagnosticos, tratamientos y observaciones"
+  }, {
+    "name" : "Productos",
+    "description" : "Catalogo e inventario de productos"
+  }, {
+    "name" : "Ventas",
+    "description" : "Registro de ventas y detalle de productos"
+  }, {
+    "name" : "Recompensas",
+    "description" : "Puntos de fidelizacion acumulados"
+  }, {
+    "name" : "Notificaciones",
+    "description" : "Mensajes personalizados para clientes"
+  }, {
+    "name" : "Usuarios",
+    "description" : "Perfiles y administracion de usuarios"
+  }, {
+    "name" : "Auditoria",
+    "description" : "Monitoreo de eventos de seguridad (GERENTE)"
+  } ],
+  "paths" : {
+    "/api/usuarios/{id}" : {
+      "get" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Obtener un usuario",
+        "description" : "El CLIENTE solo puede ver su propio perfil.",
+        "operationId" : "obtenerUsuarioPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del usuario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
+          "200" : {
+            "description" : "Usuario encontrado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Actualizar perfil",
+        "description" : "Solo nombre, apellido, telefono y direccion (email, password y rol no se modifican aqui).",
+        "operationId" : "actualizarUsuario",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del usuario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Perfil actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Eliminar un usuario",
+        "description" : "Solo GERENTE.",
+        "operationId" : "eliminarUsuario",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del usuario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminado"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/{id}" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Obtener un producto",
+        "description" : "Disponible para cualquier usuario autenticado. Los enlaces de inventario solo aparecen para el personal.",
+        "operationId" : "obtenerProductoPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
+          "200" : {
+            "description" : "Producto encontrado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                },
+                "examples" : {
+                  "producto" : {
+                    "description" : "producto",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Alimento Premium Perro 15kg",
+                      "descripcion" : "Alimento balanceado adulto",
+                      "precio" : 39990.0,
+                      "stock" : 20,
+                      "categoria" : "Alimentos",
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/productos/1"
+                        },
+                        "productos" : {
+                          "href" : "http://localhost:8080/api/productos"
+                        },
+                        "categoria" : {
+                          "href" : "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Actualizar un producto",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "actualizarProducto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Producto"
+              },
+              "example" : {
+                "nombre" : "Shampoo Hipoalergenico",
+                "descripcion" : "Para piel sensible",
+                "precio" : 8990,
+                "stock" : 15,
+                "categoria" : "Higiene"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Producto actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Eliminar un producto",
+        "description" : "Solo GERENTE.",
+        "operationId" : "eliminarProducto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminado"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}/leida" : {
+      "put" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Marcar una notificacion como leida",
+        "operationId" : "marcarComoLeida",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la notificacion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Marcada como leida"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Obtener una mascota",
+        "description" : "Incluye enlaces al propietario, citas, historial clinico y a la accion de agendar una cita.",
+        "operationId" : "obtenerMascotaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Mascota encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                },
+                "examples" : {
+                  "mascota" : {
+                    "description" : "mascota",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Firulais",
+                      "especie" : "Perro",
+                      "raza" : "Mestizo",
+                      "fechaNacimiento" : "2020-05-10",
+                      "sexo" : "M",
+                      "propietario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "propietario" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "mascotas-propietario" : {
+                          "href" : "http://localhost:8080/api/mascotas/propietario/3"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "agendar-cita" : {
+                          "href" : "http://localhost:8080/api/citas?mascotaId=1{&veterinarioId,fechaHora,motivo}",
+                          "templated" : true,
+                          "title" : "POST - agendar una cita para esta mascota"
+                        },
+                        "actualizar" : {
+                          "href" : "http://localhost:8080/api/mascotas/1",
+                          "title" : "PUT - actualizar datos"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Actualizar una mascota",
+        "operationId" : "actualizarMascota",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Mascota"
+              },
+              "example" : {
+                "nombre" : "Firulais",
+                "especie" : "Perro",
+                "raza" : "Mestizo",
+                "fechaNacimiento" : "2020-05-10",
+                "sexo" : "M"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Mascota actualizada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Eliminar una mascota",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "eliminarMascota",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminada"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/estado" : {
+      "put" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Actualizar el estado de una cita",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "actualizarEstadoCita",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "estado",
+          "in" : "query",
+          "description" : "Nuevo estado",
+          "required" : true,
+          "schema" : {
+            "pattern" : "Agendada|Confirmada|Cancelada|Completada",
+            "type" : "string",
+            "enum" : [ "Agendada", "Confirmada", "Cancelada", "Completada" ]
+          },
+          "example" : "Confirmada"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Cita actualizada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Estado no permitido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Listar todas las ventas (reporte)",
+        "description" : "Reporte de ventas. Solo GERENTE.",
+        "operationId" : "listarTodasLasVentas",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de ventas",
+            "content" : {
+              "application/hal+json" : {
+                "examples" : {
+                  "ventas" : {
+                    "description" : "ventas",
+                    "value" : {
+                      "_embedded" : {
+                        "ventas" : [ {
+                          "id" : 1,
+                          "fecha" : "2026-12-11T16:20:00",
+                          "total" : 55980.0,
+                          "_links" : {
+                            "self" : {
+                              "href" : "http://localhost:8080/api/ventas/1"
+                            },
+                            "cliente" : {
+                              "href" : "http://localhost:8080/api/usuarios/3"
+                            }
+                          }
+                        } ]
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/ventas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Registrar una venta",
+        "description" : "Registra la compra de uno o mas productos (1 a 100) y calcula el total. El CLIENTE solo puede registrar compras a su nombre.",
+        "operationId" : "realizarVenta",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "query",
+          "description" : "ID del cliente comprador",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "description" : "IDs de los productos vendidos",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              },
+              "example" : [ 1, 2 ]
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Venta registrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venta"
+                },
+                "examples" : {
+                  "venta" : {
+                    "description" : "venta",
+                    "value" : {
+                      "id" : 1,
+                      "fecha" : "2026-12-11T16:20:00",
+                      "total" : 55980.0,
+                      "usuario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "productos" : [ {
+                        "id" : 1,
+                        "nombre" : "Alimento Premium Perro 15kg",
+                        "precio" : 39990.0
+                      }, {
+                        "id" : 2,
+                        "nombre" : "Collar Antipulgas",
+                        "precio" : 15990.0
+                      } ],
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/ventas/1"
+                        },
+                        "cliente" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "ventas-cliente" : {
+                          "href" : "http://localhost:8080/api/ventas/usuario/3"
+                        },
+                        "recompensas" : {
+                          "href" : "http://localhost:8080/api/recompensas/usuario/3"
+                        },
+                        "producto" : [ {
+                          "href" : "http://localhost:8080/api/productos/1",
+                          "title" : "Alimento Premium Perro 15kg"
+                        }, {
+                          "href" : "http://localhost:8080/api/productos/2",
+                          "title" : "Collar Antipulgas"
+                        } ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Lista vacia o producto inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios" : {
+      "get" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Listar usuarios",
+        "description" : "Solo GERENTE.",
+        "operationId" : "listarUsuarios",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de usuarios",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Crear usuario con rol",
+        "description" : "Alta de empleados, gerentes o clientes. Solo GERENTE.",
+        "operationId" : "crearUsuario",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CrearUsuarioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Usuario creado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos, password debil o email duplicado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Listar puntos de un cliente",
+        "operationId" : "listarRecompensasPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del cliente",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de recompensas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Otorgar puntos a un cliente",
+        "description" : "Solo EMPLEADO y GERENTE. La fecha la asigna el servidor.",
+        "operationId" : "agregarRecompensa",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del cliente",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Recompensa"
+              },
+              "example" : {
+                "puntos" : 120,
+                "descripcion" : "Puntos por compra"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Recompensa registrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Recompensa"
+                },
+                "examples" : {
+                  "recompensa" : {
+                    "description" : "recompensa",
+                    "value" : {
+                      "id" : 1,
+                      "puntos" : 560,
+                      "descripcion" : "Puntos por compra de alimento y collar",
+                      "fecha" : "2026-12-11T16:20:00",
+                      "usuario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/recompensas/1"
+                        },
+                        "cliente" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "recompensas-cliente" : {
+                          "href" : "http://localhost:8080/api/recompensas/usuario/3"
+                        },
+                        "ventas-cliente" : {
+                          "href" : "http://localhost:8080/api/ventas/usuario/3"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Puntos invalidos o usuario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Listar el catalogo de productos",
+        "operationId" : "listarProductos",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de productos",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Agregar un producto",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "agregarProducto",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Producto"
+              },
+              "example" : {
+                "nombre" : "Shampoo Hipoalergenico",
+                "descripcion" : "Para piel sensible",
+                "precio" : 8990,
+                "stock" : 15,
+                "categoria" : "Higiene"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Datos invalidos (precio/stock negativo, HTML en texto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Producto creado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                },
+                "examples" : {
+                  "producto" : {
+                    "description" : "producto",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Alimento Premium Perro 15kg",
+                      "descripcion" : "Alimento balanceado adulto",
+                      "precio" : 39990.0,
+                      "stock" : 20,
+                      "categoria" : "Alimentos",
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/productos/1"
+                        },
+                        "productos" : {
+                          "href" : "http://localhost:8080/api/productos"
+                        },
+                        "categoria" : {
+                          "href" : "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Listar notificaciones de un usuario",
+        "operationId" : "listarNotificacionesPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del usuario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de notificaciones",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Enviar una notificacion a un usuario",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "enviarNotificacion",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del destinatario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Notificacion"
+              },
+              "example" : {
+                "mensaje" : "Su mascota tiene vacuna pendiente",
+                "tipo" : "Recordatorio"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Datos invalidos",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Notificacion enviada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Listar mascotas de un propietario",
+        "operationId" : "listarMascotasPorPropietario",
+        "parameters" : [ {
+          "name" : "propietarioId",
+          "in" : "path",
+          "description" : "ID del propietario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de mascotas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Registrar una mascota",
+        "description" : "El CLIENTE solo puede registrar mascotas a su nombre.",
+        "operationId" : "registrarMascota",
+        "parameters" : [ {
+          "name" : "propietarioId",
+          "in" : "path",
+          "description" : "ID del propietario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Mascota"
+              },
+              "example" : {
+                "nombre" : "Firulais",
+                "especie" : "Perro",
+                "raza" : "Mestizo",
+                "fechaNacimiento" : "2020-05-10",
+                "sexo" : "M"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Mascota registrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                },
+                "examples" : {
+                  "mascota" : {
+                    "description" : "mascota",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Firulais",
+                      "especie" : "Perro",
+                      "raza" : "Mestizo",
+                      "fechaNacimiento" : "2020-05-10",
+                      "sexo" : "M",
+                      "propietario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "propietario" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "mascotas-propietario" : {
+                          "href" : "http://localhost:8080/api/mascotas/propietario/3"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "agendar-cita" : {
+                          "href" : "http://localhost:8080/api/citas?mascotaId=1{&veterinarioId,fechaHora,motivo}",
+                          "templated" : true,
+                          "title" : "POST - agendar una cita para esta mascota"
+                        },
+                        "actualizar" : {
+                          "href" : "http://localhost:8080/api/mascotas/1",
+                          "title" : "PUT - actualizar datos"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos o propietario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes" : {
+      "get" : {
+        "tags" : [ "Expedientes medicos" ],
+        "summary" : "Listar todos los expedientes medicos",
+        "description" : "Registros clinicos de todas las mascotas. Solo EMPLEADO y GERENTE (datos sensibles).",
+        "operationId" : "listarTodosLosRegistros",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de expedientes",
+            "content" : {
+              "application/hal+json" : {
+                "examples" : {
+                  "expedientes" : {
+                    "description" : "expedientes",
+                    "value" : {
+                      "_embedded" : {
+                        "expedientes" : [ {
+                          "id" : 1,
+                          "descripcion" : "Consulta por picazon en la piel",
+                          "diagnostico" : "Dermatitis alergica leve",
+                          "_links" : {
+                            "self" : {
+                              "href" : "http://localhost:8080/api/expedientes/1"
+                            },
+                            "mascota" : {
+                              "href" : "http://localhost:8080/api/mascotas/1"
+                            }
+                          }
+                        } ]
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/expedientes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Expedientes medicos" ],
+        "summary" : "Agregar un registro al expediente medico",
+        "description" : "Registra diagnostico, tratamiento y observaciones de una atencion. La fecha la asigna el servidor.",
+        "operationId" : "agregarRegistro",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "query",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "veterinarioId",
+          "in" : "query",
+          "description" : "ID del veterinario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        } ],
+        "requestBody" : {
+          "description" : "Datos clinicos del registro",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpedienteMedico"
+              },
+              "example" : {
+                "descripcion" : "Control post operatorio",
+                "diagnostico" : "Evolucion favorable",
+                "tratamiento" : "Curaciones cada 48 horas"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Datos invalidos o mascota/veterinario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Registro creado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpedienteMedico"
+                },
+                "examples" : {
+                  "expediente" : {
+                    "description" : "expediente",
+                    "value" : {
+                      "id" : 1,
+                      "fecha" : "2026-10-14T18:05:00",
+                      "descripcion" : "Consulta por picazon en la piel",
+                      "diagnostico" : "Dermatitis alergica leve",
+                      "tratamiento" : "Antihistaminico por 7 dias",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro"
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "nombre" : "Esteban",
+                        "rol" : "EMPLEADO"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/expedientes/1"
+                        },
+                        "mascota" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "historial" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "veterinario" : {
+                          "href" : "http://localhost:8080/api/usuarios/2"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar todas las citas",
+        "description" : "Agenda completa de la clinica. Cada cita incluye enlaces a su mascota, expedientes y veterinario. Solo EMPLEADO y GERENTE.",
+        "operationId" : "listarTodasLasCitas",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de citas",
+            "content" : {
+              "application/hal+json" : {
+                "examples" : {
+                  "citas" : {
+                    "description" : "citas",
+                    "value" : {
+                      "_embedded" : {
+                        "citas" : [ {
+                          "id" : 1,
+                          "fechaHora" : "2026-12-21T10:30:00",
+                          "estado" : "Agendada",
+                          "motivo" : "Control anual y vacuna antirrabica",
+                          "_links" : {
+                            "self" : {
+                              "href" : "http://localhost:8080/api/citas/1"
+                            },
+                            "mascota" : {
+                              "href" : "http://localhost:8080/api/mascotas/1"
+                            },
+                            "expedientes" : {
+                              "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                            }
+                          }
+                        } ]
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/citas"
+                        },
+                        "agendar" : {
+                          "href" : "http://localhost:8080/api/citas{?mascotaId,veterinarioId,fechaHora,motivo}",
+                          "templated" : true,
+                          "title" : "POST - agendar una cita"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Agendar una cita",
+        "description" : "Crea una cita en estado 'Agendada'. El CLIENTE solo puede agendar para sus propias mascotas. La fecha debe ser futura y el veterinario debe tener rol EMPLEADO.",
+        "operationId" : "agendarCita",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "query",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "veterinarioId",
+          "in" : "query",
+          "description" : "ID del veterinario (usuario EMPLEADO)",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        }, {
+          "name" : "fechaHora",
+          "in" : "query",
+          "description" : "Fecha y hora ISO-8601",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "2026-12-28T10:30:00"
+        }, {
+          "name" : "motivo",
+          "in" : "query",
+          "description" : "Motivo de la consulta (max. 255, sin HTML)",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "example" : "Control anual"
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Cita creada; cabecera Location con la URL del recurso",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                },
+                "examples" : {
+                  "cita" : {
+                    "description" : "cita",
+                    "value" : {
+                      "id" : 1,
+                      "fechaHora" : "2026-12-21T10:30:00",
+                      "estado" : "Agendada",
+                      "motivo" : "Control anual y vacuna antirrabica",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro",
+                        "raza" : "Mestizo",
+                        "propietario" : {
+                          "id" : 3,
+                          "email" : "cliente@petsalud.cl",
+                          "nombre" : "Camila"
+                        }
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "email" : "empleado@petsalud.cl",
+                        "nombre" : "Esteban",
+                        "rol" : "EMPLEADO"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/citas/1"
+                        },
+                        "mascota" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas-mascota" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "veterinario" : {
+                          "href" : "http://localhost:8080/api/usuarios/2"
+                        },
+                        "cancelar" : {
+                          "href" : "http://localhost:8080/api/citas/1",
+                          "title" : "DELETE - cancelar la cita"
+                        },
+                        "actualizar-estado" : {
+                          "href" : "http://localhost:8080/api/citas/1/estado{?estado}",
+                          "templated" : true,
+                          "title" : "PUT - cambiar estado (solo EMPLEADO/GERENTE)"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos (fecha pasada, mascota o veterinario inexistente, texto con HTML)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/registro" : {
+      "post" : {
+        "tags" : [ "Autenticacion" ],
+        "summary" : "Registro publico de clientes",
+        "description" : "Crea siempre un usuario CLIENTE (el rol no se acepta desde el cliente). Password: 8+ caracteres con mayuscula, minuscula, numero y simbolo.",
+        "operationId" : "registro",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Cliente registrado (sin password en la respuesta)",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Datos invalidos, password debil, HTML en campos o email duplicado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "tags" : [ "Autenticacion" ],
+        "summary" : "Iniciar sesion y obtener un JWT",
+        "description" : "Devuelve un token Bearer valido por 15 minutos y enlaces HATEOAS de entrada a la API (perfil, productos y, para clientes, sus mascotas y compras). Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              },
+              "examples" : {
+                "cliente" : {
+                  "description" : "cliente",
+                  "value" : {
+                    "email" : "cliente@petsalud.cl",
+                    "password" : "Cliente#2025"
+                  }
+                },
+                "empleado" : {
+                  "description" : "empleado",
+                  "value" : {
+                    "email" : "empleado@petsalud.cl",
+                    "password" : "Empleado#2025"
+                  }
+                },
+                "gerente" : {
+                  "description" : "gerente",
+                  "value" : {
+                    "email" : "gerente@petsalud.cl",
+                    "password" : "Gerente#2025"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Email o password con formato invalido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Credenciales invalidas (mensaje generico)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Autenticado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                },
+                "examples" : {
+                  "login" : {
+                    "description" : "login",
+                    "value" : {
+                      "token" : "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI...",
+                      "tipo" : "Bearer",
+                      "expiraEnSegundos" : 900,
+                      "email" : "cliente@petsalud.cl",
+                      "rol" : "CLIENTE",
+                      "_links" : {
+                        "perfil" : {
+                          "href" : "http://localhost:8080/api/usuarios/me"
+                        },
+                        "productos" : {
+                          "href" : "http://localhost:8080/api/productos"
+                        },
+                        "mis-mascotas" : {
+                          "href" : "http://localhost:8080/api/mascotas/propietario/3"
+                        },
+                        "mis-ventas" : {
+                          "href" : "http://localhost:8080/api/ventas/usuario/3"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/ventas/{id}" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Obtener una venta",
+        "description" : "Incluye un enlace 'producto' por cada producto vendido, y enlaces al cliente y a sus recompensas.",
+        "operationId" : "obtenerVentaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la venta",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Venta encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venta"
+                },
+                "examples" : {
+                  "venta" : {
+                    "description" : "venta",
+                    "value" : {
+                      "id" : 1,
+                      "fecha" : "2026-12-11T16:20:00",
+                      "total" : 55980.0,
+                      "usuario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "productos" : [ {
+                        "id" : 1,
+                        "nombre" : "Alimento Premium Perro 15kg",
+                        "precio" : 39990.0
+                      }, {
+                        "id" : 2,
+                        "nombre" : "Collar Antipulgas",
+                        "precio" : 15990.0
+                      } ],
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/ventas/1"
+                        },
+                        "cliente" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "ventas-cliente" : {
+                          "href" : "http://localhost:8080/api/ventas/usuario/3"
+                        },
+                        "recompensas" : {
+                          "href" : "http://localhost:8080/api/recompensas/usuario/3"
+                        },
+                        "producto" : [ {
+                          "href" : "http://localhost:8080/api/productos/1",
+                          "title" : "Alimento Premium Perro 15kg"
+                        }, {
+                          "href" : "http://localhost:8080/api/productos/2",
+                          "title" : "Collar Antipulgas"
+                        } ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Listar compras de un cliente",
+        "operationId" : "listarVentasPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del cliente",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de ventas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/me" : {
+      "get" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Perfil del usuario autenticado",
+        "description" : "Punto de entrada recomendado despues del login: los enlaces llevan a las mascotas, compras, puntos y notificaciones del usuario.",
+        "operationId" : "miPerfil",
+        "responses" : {
+          "200" : {
+            "description" : "Perfil (sin password)",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas" : {
+      "get" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Listar todas las recompensas",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "listarTodasLasRecompensas",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de recompensas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}" : {
+      "get" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Obtener una recompensa",
+        "operationId" : "obtenerRecompensaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la recompensa",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Recompensa encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Recompensa"
+                },
+                "examples" : {
+                  "recompensa" : {
+                    "description" : "recompensa",
+                    "value" : {
+                      "id" : 1,
+                      "puntos" : 560,
+                      "descripcion" : "Puntos por compra de alimento y collar",
+                      "fecha" : "2026-12-11T16:20:00",
+                      "usuario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/recompensas/1"
+                        },
+                        "cliente" : {
+                          "href" : "http://localhost:8080/api/usuarios/3"
+                        },
+                        "recompensas-cliente" : {
+                          "href" : "http://localhost:8080/api/recompensas/usuario/3"
+                        },
+                        "ventas-cliente" : {
+                          "href" : "http://localhost:8080/api/ventas/usuario/3"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Eliminar una recompensa",
+        "description" : "Solo GERENTE.",
+        "operationId" : "eliminarRecompensa",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la recompensa",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminada"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/stock-bajo" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Productos con stock bajo",
+        "description" : "Control de inventario. Solo EMPLEADO y GERENTE.",
+        "operationId" : "listarProductosConStockBajo",
+        "parameters" : [ {
+          "name" : "cantidad",
+          "in" : "query",
+          "description" : "Umbral de stock",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "example" : 5
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de productos",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/categoria" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Buscar productos por categoria",
+        "description" : "Busqueda parametrizada (JPA): la entrada se trata como texto literal, sin riesgo de SQL Injection.",
+        "operationId" : "listarProductosPorCategoria",
+        "parameters" : [ {
+          "name" : "categoria",
+          "in" : "query",
+          "description" : "Categoria",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "Alimentos"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL (sin _embedded si no hay resultados)",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Obtener una notificacion",
+        "description" : "El enlace 'marcar-leida' aparece solo si la notificacion aun no fue leida.",
+        "operationId" : "obtenerNotificacionPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la notificacion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Notificacion encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Eliminar una notificacion",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "eliminarNotificacion",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la notificacion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminada"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Listar notificaciones no leidas",
+        "operationId" : "listarNotificacionesNoLeidas",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "description" : "ID del usuario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de notificaciones",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Listar todas las mascotas",
+        "description" : "Solo EMPLEADO y GERENTE.",
+        "operationId" : "listarTodasLasMascotas",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de mascotas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}" : {
+      "get" : {
+        "tags" : [ "Expedientes medicos" ],
+        "summary" : "Obtener un registro del expediente",
+        "description" : "Incluye enlaces a la mascota, su historial completo, sus citas y el veterinario tratante.",
+        "operationId" : "obtenerRegistroPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del registro",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Registro encontrado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpedienteMedico"
+                },
+                "examples" : {
+                  "expediente" : {
+                    "description" : "expediente",
+                    "value" : {
+                      "id" : 1,
+                      "fecha" : "2026-10-14T18:05:00",
+                      "descripcion" : "Consulta por picazon en la piel",
+                      "diagnostico" : "Dermatitis alergica leve",
+                      "tratamiento" : "Antihistaminico por 7 dias",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro"
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "nombre" : "Esteban",
+                        "rol" : "EMPLEADO"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/expedientes/1"
+                        },
+                        "mascota" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "historial" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "veterinario" : {
+                          "href" : "http://localhost:8080/api/usuarios/2"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Expedientes medicos" ],
+        "summary" : "Eliminar un registro clinico",
+        "description" : "Solo GERENTE.",
+        "operationId" : "eliminarRegistro",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del registro",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Eliminado"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}" : {
+      "get" : {
+        "tags" : [ "Expedientes medicos" ],
+        "summary" : "Historial clinico de una mascota",
+        "description" : "El CLIENTE solo puede ver el historial de sus mascotas.",
+        "operationId" : "listarRegistrosPorMascota",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de registros",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Obtener una cita",
+        "description" : "Devuelve la cita con enlaces HATEOAS: mascota, expedientes de la mascota, veterinario y acciones disponibles (cancelar si esta vigente; actualizar-estado solo para personal).",
+        "operationId" : "obtenerCitaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "La cita no existe"
+          },
+          "200" : {
+            "description" : "Cita encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                },
+                "examples" : {
+                  "cita" : {
+                    "description" : "cita",
+                    "value" : {
+                      "id" : 1,
+                      "fechaHora" : "2026-12-21T10:30:00",
+                      "estado" : "Agendada",
+                      "motivo" : "Control anual y vacuna antirrabica",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro",
+                        "raza" : "Mestizo",
+                        "propietario" : {
+                          "id" : 3,
+                          "email" : "cliente@petsalud.cl",
+                          "nombre" : "Camila"
+                        }
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "email" : "empleado@petsalud.cl",
+                        "nombre" : "Esteban",
+                        "rol" : "EMPLEADO"
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/citas/1"
+                        },
+                        "mascota" : {
+                          "href" : "http://localhost:8080/api/mascotas/1"
+                        },
+                        "expedientes" : {
+                          "href" : "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas-mascota" : {
+                          "href" : "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "veterinario" : {
+                          "href" : "http://localhost:8080/api/usuarios/2"
+                        },
+                        "cancelar" : {
+                          "href" : "http://localhost:8080/api/citas/1",
+                          "title" : "DELETE - cancelar la cita"
+                        },
+                        "actualizar-estado" : {
+                          "href" : "http://localhost:8080/api/citas/1/estado{?estado}",
+                          "templated" : true,
+                          "title" : "PUT - cambiar estado (solo EMPLEADO/GERENTE)"
+                        },
+                        "citas" : {
+                          "href" : "http://localhost:8080/api/citas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Cancelar (eliminar) una cita",
+        "description" : "El CLIENTE solo puede cancelar citas de sus mascotas.",
+        "operationId" : "cancelarCita",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Cita cancelada"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas de un veterinario",
+        "description" : "Agenda de un veterinario. Solo personal.",
+        "operationId" : "listarCitasPorVeterinario",
+        "parameters" : [ {
+          "name" : "veterinarioId",
+          "in" : "path",
+          "description" : "ID del veterinario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de citas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas de una mascota",
+        "operationId" : "listarCitasPorMascota",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de citas de la mascota",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas entre dos fechas",
+        "description" : "Fechas en formato ISO-8601. Solo personal.",
+        "operationId" : "listarCitasEntreFechas",
+        "parameters" : [ {
+          "name" : "inicio",
+          "in" : "query",
+          "description" : "Inicio",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "2026-12-01T00:00:00"
+        }, {
+          "name" : "fin",
+          "in" : "query",
+          "description" : "Fin",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "2026-12-31T23:59:59"
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Formato de fecha invalido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Coleccion HAL de citas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auditoria/resumen" : {
+      "get" : {
+        "tags" : [ "Auditoria" ],
+        "summary" : "Conteo de eventos por tipo",
+        "description" : "Solo GERENTE.",
+        "operationId" : "resumen",
+        "responses" : {
+          "200" : {
+            "description" : "Mapa tipo de evento -> cantidad",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "integer",
+                    "format" : "int64"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auditoria/eventos" : {
+      "get" : {
+        "tags" : [ "Auditoria" ],
+        "summary" : "Ultimos eventos de seguridad",
+        "description" : "Logins fallidos, tokens invalidos, accesos denegados, entradas rechazadas y alertas por IP. Solo GERENTE.",
+        "operationId" : "eventos",
+        "parameters" : [ {
+          "name" : "limite",
+          "in" : "query",
+          "description" : "Cantidad maxima de eventos (1-500)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 100
+          },
+          "example" : 50
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Lista de eventos (mas reciente primero)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventoSeguridad"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ActualizarUsuarioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefono" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[+0-9 ]*$",
+            "type" : "string"
+          },
+          "direccion" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "Usuario" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "writeOnly" : true
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
+          }
+        }
+      },
+      "ErrorRespuesta" : {
+        "type" : "object",
+        "properties" : {
+          "fecha" : {
+            "type" : "string",
+            "description" : "Fecha y hora UTC del error",
+            "example" : "2026-12-14T23:10:05.123Z"
+          },
+          "status" : {
+            "type" : "integer",
+            "description" : "Codigo HTTP",
+            "format" : "int32",
+            "example" : 403
+          },
+          "error" : {
+            "type" : "string",
+            "description" : "Descripcion corta del estado",
+            "example" : "Prohibido"
+          },
+          "mensaje" : {
+            "type" : "string",
+            "description" : "Mensaje para el cliente (sin detalles internos)",
+            "example" : "No tiene permisos para este recurso"
+          },
+          "ruta" : {
+            "type" : "string",
+            "description" : "Ruta solicitada",
+            "example" : "/api/ventas"
+          },
+          "errores" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string",
+              "description" : "Errores de validacion por campo (solo en 400)",
+              "example" : "{\"nombre\":\"no debe estar vacio\"}"
+            },
+            "description" : "Errores de validacion por campo (solo en 400)",
+            "example" : {
+              "nombre" : "no debe estar vacio"
+            }
+          }
+        },
+        "description" : "Formato uniforme de error de la API PetSalud"
+      },
+      "Producto" : {
+        "required" : [ "nombre", "precio", "stock" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "descripcion" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "precio" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "categoria" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "Mascota" : {
+        "required" : [ "nombre" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "especie" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "raza" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sexo" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "propietario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Cita" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fechaHora" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "estado" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "motivo" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "mascota" : {
+            "$ref" : "#/components/schemas/Mascota"
+          },
+          "veterinario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Venta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          },
+          "productos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Producto"
+            }
+          }
+        }
+      },
+      "CrearUsuarioRequest" : {
+        "required" : [ "email", "nombre", "password", "rol" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "pattern" : "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,100}$",
+            "type" : "string"
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefono" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[+0-9 ]*$",
+            "type" : "string"
+          },
+          "direccion" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
+          }
+        }
+      },
+      "Recompensa" : {
+        "required" : [ "puntos" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "puntos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "descripcion" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time",
+            "readOnly" : true
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Notificacion" : {
+        "required" : [ "mensaje" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mensaje" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time",
+            "readOnly" : true
+          },
+          "leida" : {
+            "type" : "boolean",
+            "readOnly" : true
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "ExpedienteMedico" : {
+        "required" : [ "descripcion" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time",
+            "readOnly" : true
+          },
+          "descripcion" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "diagnostico" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tratamiento" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "mascota" : {
+            "$ref" : "#/components/schemas/Mascota"
+          },
+          "veterinario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "RegistroRequest" : {
+        "required" : [ "email", "nombre", "password" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "pattern" : "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,100}$",
+            "type" : "string"
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefono" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[+0-9 ]*$",
+            "type" : "string"
+          },
+          "direccion" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "LoginRequest" : {
+        "required" : [ "email", "password" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "AuthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "expiraEnSegundos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EventoSeguridad" : {
+        "type" : "object",
+        "properties" : {
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "LOGIN_EXITOSO", "LOGIN_FALLIDO", "CUENTA_BLOQUEADA", "TOKEN_INVALIDO", "ACCESO_NO_AUTENTICADO", "ACCESO_DENEGADO", "ENTRADA_RECHAZADA", "ACTIVIDAD_SOSPECHOSA" ]
+          },
+          "usuario" : {
+            "type" : "string"
+          },
+          "ip" : {
+            "type" : "string"
+          },
+          "ruta" : {
+            "type" : "string"
+          },
+          "detalle" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "description" : "Token JWT obtenido en POST /api/auth/login (vigencia 15 minutos)",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}

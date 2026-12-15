@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
+@Relation(itemRelation = "expediente", collectionRelation = "expedientes")
 @Table(name = "expedientes_medicos")
 @Data
 @Builder

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Entity
+@Relation(itemRelation = "mascota", collectionRelation = "mascotas")
 @Table(name = "mascotas")
 @Data
 @Builder

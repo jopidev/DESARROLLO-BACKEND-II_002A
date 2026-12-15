@@ -14,4 +14,6 @@ public interface CitaService {
     List<Cita> listarCitasPorMascota(Long mascotaId);
     List<Cita> listarCitasPorVeterinario(Long veterinarioId);
     List<Cita> listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin);
+
+    List<Cita> listarTodasLasCitas();
 }

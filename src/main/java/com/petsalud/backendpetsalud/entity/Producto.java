@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.entity;
 
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 @Entity
+@Relation(itemRelation = "producto", collectionRelation = "productos")
 @Table(name = "productos")
 @Data
 @Builder

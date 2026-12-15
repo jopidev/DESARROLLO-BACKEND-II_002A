@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
+@Relation(itemRelation = "venta", collectionRelation = "ventas")
 @Table(name = "ventas")
 @Data
 @Builder
@@ -33,7 +35,7 @@ public class Venta {
     @JsonIgnoreProperties({"telefono", "direccion", "rol", "hibernateLazyInitializer", "handler"})
     private Usuario usuario;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "venta_productos",
             joinColumns = @JoinColumn(name = "venta_id"),

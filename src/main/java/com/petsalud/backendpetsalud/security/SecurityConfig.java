@@ -4,6 +4,7 @@ import com.petsalud.backendpetsalud.audit.SecurityAuditService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -36,6 +37,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
  *  4. Cabeceras de seguridad (CSP, X-Frame-Options, nosniff, HSTS, Referrer-Policy).
  *  5. Reglas por URL (defensa gruesa) + @PreAuthorize por metodo (defensa fina, roles y propiedad).
  *  6. Respuestas 401/403 en JSON y auditadas.
+ *  7. Cadena separada y publica para la documentacion OpenAPI (Swagger UI), desactivable en produccion.
  */
 @Configuration
 @EnableWebSecurity
@@ -63,7 +65,38 @@ public class SecurityConfig {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** Rutas publicas de la documentacion OpenAPI / Swagger UI (solo si springdoc esta habilitado). */
+    public static final String[] RUTAS_DOCUMENTACION = {
+            "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**"
+    };
+
+    /**
+     * Cadena exclusiva para la documentacion. Swagger UI es una pagina HTML con scripts y estilos,
+     * por lo que necesita una CSP menos restrictiva que la API JSON ("default-src 'none'").
+     * Solo expone el contrato (no datos); los endpoints de negocio siguen protegidos con JWT.
+     */
     @Bean
+    @Order(1)
+    public SecurityFilterChain documentacionFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher(RUTAS_DOCUMENTACION)
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .headers(h -> h
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                                        + "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"))
+                        .frameOptions(f -> f.deny())
+                        .contentTypeOptions(withDefaults())
+                        .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -123,7 +156,7 @@ public class SecurityConfig {
                 .map(String::trim).filter(s -> !s.isEmpty()).toList();
         config.setAllowedOrigins(origenes);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setAllowCredentials(false);
         config.setMaxAge(Duration.ofHours(1));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

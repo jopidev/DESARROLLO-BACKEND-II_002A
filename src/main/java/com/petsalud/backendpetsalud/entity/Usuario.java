@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -18,6 +19,7 @@ import lombok.ToString;
 import java.util.List;
 
 @Entity
+@Relation(itemRelation = "usuario", collectionRelation = "usuarios")
 @Table(name = "usuarios")
 @Data
 @Builder

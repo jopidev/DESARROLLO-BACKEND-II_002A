@@ -55,4 +55,9 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
     public void eliminarRegistro(Long id) {
         expedienteMedicoRepository.deleteById(id);
     }
+
+    @Override
+    public List<ExpedienteMedico> listarTodosLosRegistros() {
+        return expedienteMedicoRepository.findAll();
+    }
 }

@@ -206,7 +206,7 @@ class SeguridadIntegracionTest {
         mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, bearer(EMPLEADO))).andExpect(status().isForbidden());
         mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, bearer(GERENTE)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].password").doesNotExist());
+                .andExpect(jsonPath("$._embedded.usuarios[0].password").doesNotExist());
     }
 
     @Test
@@ -218,7 +218,7 @@ class SeguridadIntegracionTest {
         mvc.perform(post("/api/productos").header(HttpHeaders.AUTHORIZATION, bearer(CLIENTE))
                 .contentType(MediaType.APPLICATION_JSON).content(nuevo)).andExpect(status().isForbidden());
         MvcResult creado = mvc.perform(post("/api/productos").header(HttpHeaders.AUTHORIZATION, bearer(EMPLEADO))
-                .contentType(MediaType.APPLICATION_JSON).content(nuevo)).andExpect(status().isOk()).andReturn();
+                .contentType(MediaType.APPLICATION_JSON).content(nuevo)).andExpect(status().isCreated()).andReturn();
         long id = om.readTree(creado.getResponse().getContentAsString()).get("id").asLong();
         mvc.perform(delete("/api/productos/" + id).header(HttpHeaders.AUTHORIZATION, bearer(EMPLEADO))).andExpect(status().isForbidden());
         mvc.perform(delete("/api/productos/" + id).header(HttpHeaders.AUTHORIZATION, bearer(GERENTE))).andExpect(status().isNoContent());
@@ -230,7 +230,7 @@ class SeguridadIntegracionTest {
         mvc.perform(get("/api/productos/stock-bajo").param("cantidad", "5").header(HttpHeaders.AUTHORIZATION, bearer(CLIENTE)))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/productos/stock-bajo").param("cantidad", "5").header(HttpHeaders.AUTHORIZATION, bearer(EMPLEADO)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded.productos", hasSize(greaterThanOrEqualTo(1))));
     }
 
     @Test
@@ -258,10 +258,10 @@ class SeguridadIntegracionTest {
                         .param("veterinarioId", idUsuario(EMPLEADO).toString())
                         .header(HttpHeaders.AUTHORIZATION, bearer(EMPLEADO))
                         .contentType(MediaType.APPLICATION_JSON).content(registro))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
         // El duenio si puede leer el historial de su mascota
         mvc.perform(get("/api/expedientes/mascota/" + mascotaId).header(HttpHeaders.AUTHORIZATION, bearer(CLIENTE)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded.expedientes", hasSize(greaterThanOrEqualTo(1))));
     }
 
     @Test
@@ -338,7 +338,7 @@ class SeguridadIntegracionTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
-                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("application/json")));
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("json")));
     }
 
     // ======================================================= 4. SQL INJECTION
@@ -355,18 +355,18 @@ class SeguridadIntegracionTest {
     }
 
     @Test
-    @DisplayName("SQLI-02 Inyeccion en filtro de categoria se trata como texto literal (0 resultados)")
+    @DisplayName("SQLI-02 Inyeccion en filtro de categoria se trata como texto literal (0 resultados, sin _embedded)")
     void sqliEnBusqueda() throws Exception {
         String token = bearer(CLIENTE);
         mvc.perform(get("/api/productos/categoria").param("categoria", "Alimentos").header(HttpHeaders.AUTHORIZATION, token))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded.productos", hasSize(greaterThanOrEqualTo(1))));
         mvc.perform(get("/api/productos/categoria").param("categoria", "' OR '1'='1' --").header(HttpHeaders.AUTHORIZATION, token))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded").doesNotExist());
         mvc.perform(get("/api/productos/categoria").param("categoria", "x'; DROP TABLE productos; --").header(HttpHeaders.AUTHORIZATION, token))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded").doesNotExist());
         // La tabla sigue intacta
         mvc.perform(get("/api/productos").header(HttpHeaders.AUTHORIZATION, token))
-                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(2))));
+                .andExpect(status().isOk()).andExpect(jsonPath("$._embedded.productos", hasSize(greaterThanOrEqualTo(2))));
     }
 
     @Test

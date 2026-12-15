@@ -1,8 +1,8 @@
-# Backend Clínica PetSalud — Seguridad con Spring Security + JWT
+# Backend Clínica PetSalud — Spring Security + JWT, OpenAPI y HATEOAS
 
 Backend REST (Spring Boot 3.3, Java 17) de la Clínica Veterinaria PetSalud, asegurado con **Spring Security 6**, **JWT (JJWT 0.12)**, **BCrypt** y **autorización basada en roles** (CLIENTE, EMPLEADO, GERENTE).
 
-> Actividad sumativa Exp1 S3 — Desarrollo Backend II (PBY2202) · DuocUC
+> Desarrollo Backend II (PBY2202) · DuocUC — Exp1 S3 (seguridad) y Exp3 S8 (documentación OpenAPI + HATEOAS)
 
 ## Ejecución rápida
 
@@ -10,9 +10,40 @@ Backend REST (Spring Boot 3.3, Java 17) de la Clínica Veterinaria PetSalud, ase
 # Perfil dev (por defecto): H2 en memoria + usuarios de demostración
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 
-# Pruebas de seguridad automatizadas (28 casos + carga de contexto)
+# Pruebas automatizadas: seguridad (28) + OpenAPI/HATEOAS (11) + carga de contexto
 ./mvnw test
 ```
+
+| Recurso | URL |
+|---|---|
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Contrato OpenAPI (JSON) | http://localhost:8080/v3/api-docs |
+| Contrato exportado | `docs/openapi.json` (lo genera `mvnw test`) |
+| Colección Postman | `docs/PetSalud-HATEOAS.postman_collection.json` |
+
+## Documentación OpenAPI + HATEOAS (semana 8)
+
+- **springdoc-openapi 2.6** genera el contrato OAS 3 desde anotaciones `@Tag`, `@Operation`, `@ApiResponses`, `@Parameter` y `@ExampleObject` en los 51 endpoints. `OpenApiConfig` define metadatos, el esquema `bearerAuth` (JWT) y agrega 401/403/500 con el esquema `ErrorRespuesta` a todas las operaciones.
+- **Spring HATEOAS** (HAL, `application/hal+json`): cada recurso se devuelve como `EntityModel` con `_links` y cada colección como `CollectionModel` con `_embedded`. Los enlaces los construyen los `*ModelAssembler` del paquete `hateoas` con `WebMvcLinkBuilder.linkTo(methodOn(...))`, por lo que siempre coinciden con las rutas reales de los controladores.
+- **Enlaces dinámicos**: dependen del rol (`actualizar-estado`, `eliminar`, `stock-bajo` solo para el personal) y del estado del recurso (`cancelar` solo si la cita está vigente, `marcar-leida` solo si la notificación no fue leída).
+- Los `POST` responden **201 Created** con cabecera `Location` = `_links.self.href`.
+- Swagger UI tiene su propia cadena de seguridad (CSP compatible con la página); la API de negocio sigue protegida con JWT. En `prod` la documentación se desactiva salvo `SWAGGER_ENABLED=true`.
+
+### Relaciones HATEOAS principales
+
+| Recurso | Enlaces |
+|---|---|
+| Cita | self, mascota, expedientes, citas-mascota, veterinario, cancelar*, actualizar-estado*, citas* |
+| Expediente | self, mascota, historial, citas, veterinario, expedientes*, eliminar* |
+| Venta | self, cliente, ventas-cliente, recompensas, producto (uno por producto), ventas* |
+| Mascota | self, propietario, mascotas-propietario, citas, expedientes, agendar-cita, actualizar, eliminar* |
+| Producto | self, productos, categoria, actualizar*, stock-bajo*, eliminar* |
+| Recompensa | self, cliente, recompensas-cliente, ventas-cliente, recompensas*, eliminar* |
+| Notificación | self, destinatario, notificaciones-usuario, no-leidas, marcar-leida*, eliminar* |
+| Usuario | self, mascotas, ventas, recompensas, notificaciones, actualizar, usuarios*, eliminar* |
+| Login | perfil, productos, mis-mascotas / mis-ventas (cliente) o citas (personal) |
+
+\* enlace condicionado al rol o al estado del recurso.
 
 Usuarios de demostración (solo perfiles `dev` y `test`):
 
@@ -48,6 +79,7 @@ Ninguna credencial queda en el repositorio. Nota de migración: los roles anteri
 | Recurso | CLIENTE | EMPLEADO | GERENTE |
 |---|---|---|---|
 | `POST /api/auth/login`, `/registro` | público | público | público |
+| `GET /api/citas`, `GET /api/expedientes`, `GET /api/mascotas`, `GET /api/recompensas` (listados completos) | ✖ | ✔ | ✔ |
 | `GET /api/productos`, `/{id}`, `/categoria` | ✔ | ✔ | ✔ |
 | `POST/PUT /api/productos`, `GET /stock-bajo` | ✖ | ✔ | ✔ |
 | `DELETE /api/productos/{id}` | ✖ | ✖ | ✔ |
@@ -83,6 +115,8 @@ Ninguna credencial queda en el repositorio. Nota de migración: los roles anteri
 ```
 src/main/java/com/petsalud/backendpetsalud
 ├── audit/        SecurityAuditService, eventos de seguridad
+├── hateoas/      *ModelAssembler: construyen EntityModel con enlaces HAL
+├── openapi/      OpenApiConfig (contrato, JWT, errores comunes) y EjemplosOpenApi
 ├── config/       DataInitializer (solo dev/test)
 ├── controller/   AuthController, AuditoriaController + controladores de negocio
 ├── dto/          LoginRequest, RegistroRequest, AuthResponse, ...
@@ -93,5 +127,8 @@ src/main/java/com/petsalud/backendpetsalud
 ├── service/
 └── validation/   @SafeText (anti‑XSS)
 src/test/java/.../security/SeguridadIntegracionTest.java   28 pruebas de seguridad
+src/test/java/.../api/HateoasOpenApiIntegracionTest.java     11 pruebas de OpenAPI y HATEOAS
+docs/openapi.json                                            contrato exportado
+docs/PetSalud-HATEOAS.postman_collection.json                colección Postman con tests
 docs/pruebas-seguridad.http                                  pruebas manuales
 ```

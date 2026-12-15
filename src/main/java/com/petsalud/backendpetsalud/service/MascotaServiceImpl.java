@@ -55,4 +55,9 @@ public class MascotaServiceImpl implements MascotaService {
     public List<Mascota> listarMascotasPorPropietario(Long propietarioId) {
         return mascotaRepository.findByPropietarioId(propietarioId);
     }
+
+    @Override
+    public List<Mascota> listarTodasLasMascotas() {
+        return mascotaRepository.findAll();
+    }
 }

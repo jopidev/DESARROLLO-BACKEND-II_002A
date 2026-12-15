@@ -56,6 +56,10 @@ public class AuthorizationService {
         return actual().map(u -> u.getRol() == Rol.EMPLEADO || u.getRol() == Rol.GERENTE).orElse(false);
     }
 
+    public boolean tieneRol(Rol rol) {
+        return actual().map(u -> u.getRol() == rol).orElse(false);
+    }
+
     public boolean esUsuario(Long usuarioId) {
         return usuarioId != null && actual().map(u -> u.getId().equals(usuarioId)).orElse(false);
     }
