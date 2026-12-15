@@ -73,9 +73,6 @@
           "example" : 3
         } ],
         "responses" : {
-          "404" : {
-            "description" : "No existe"
-          },
           "200" : {
             "description" : "Usuario encontrado",
             "content" : {
@@ -85,6 +82,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -145,22 +145,22 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "Perfil actualizado",
-            "content" : {
-              "application/hal+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Usuario"
-                }
-              }
-            }
-          },
           "400" : {
             "description" : "Datos invalidos",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Perfil actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
                 }
               }
             }
@@ -268,9 +268,6 @@
           "example" : 1
         } ],
         "responses" : {
-          "404" : {
-            "description" : "No existe"
-          },
           "200" : {
             "description" : "Producto encontrado",
             "content" : {
@@ -304,6 +301,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -962,6 +962,16 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Lista vacia o producto inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Venta registrada",
             "content" : {
@@ -1013,16 +1023,6 @@
                       }
                     }
                   }
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Lista vacia o producto inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
                 }
               }
             }
@@ -2152,6 +2152,16 @@
           "example" : "Control anual"
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Datos invalidos (fecha pasada, mascota o veterinario inexistente, texto con HTML)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Cita creada; cabecera Location con la URL del recurso",
             "content" : {
@@ -2219,16 +2229,6 @@
               }
             }
           },
-          "400" : {
-            "description" : "Datos invalidos (fecha pasada, mascota o veterinario inexistente, texto con HTML)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
@@ -2279,22 +2279,22 @@
           "required" : true
         },
         "responses" : {
-          "201" : {
-            "description" : "Cliente registrado (sin password en la respuesta)",
-            "content" : {
-              "application/hal+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Usuario"
-                }
-              }
-            }
-          },
           "400" : {
             "description" : "Datos invalidos, password debil, HTML en campos o email duplicado",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Cliente registrado (sin password en la respuesta)",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
                 }
               }
             }
@@ -2363,26 +2363,6 @@
               }
             }
           },
-          "401" : {
-            "description" : "Credenciales invalidas (mensaje generico)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
-          "429" : {
-            "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                }
-              }
-            }
-          },
           "200" : {
             "description" : "Autenticado",
             "content" : {
@@ -2415,6 +2395,26 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Credenciales invalidas (mensaje generico)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
                 }
               }
             }
@@ -2970,6 +2970,9 @@
           "example" : 1
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
           "200" : {
             "description" : "Notificacion encontrada",
             "content" : {
@@ -2979,9 +2982,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -3403,9 +3403,6 @@
           "example" : 1
         } ],
         "responses" : {
-          "404" : {
-            "description" : "La cita no existe"
-          },
           "200" : {
             "description" : "Cita encontrada",
             "content" : {
@@ -3472,6 +3469,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "La cita no existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -3894,39 +3894,6 @@
           }
         }
       },
-      "Usuario" : {
-        "required" : [ "email" ],
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "email" : {
-            "maxLength" : 120,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "password" : {
-            "type" : "string",
-            "writeOnly" : true
-          },
-          "nombre" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "apellido" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "rol" : {
-            "type" : "string",
-            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
-          }
-        }
-      },
       "ErrorRespuesta" : {
         "type" : "object",
         "properties" : {
@@ -3970,6 +3937,39 @@
           }
         },
         "description" : "Formato uniforme de error de la API PetSalud"
+      },
+      "Usuario" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "writeOnly" : true
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
+          }
+        }
       },
       "Producto" : {
         "required" : [ "nombre", "precio", "stock" ],
