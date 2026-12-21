@@ -4,7 +4,7 @@ Backend REST (Spring Boot 3.3, Java 17) de la Clínica Veterinaria PetSalud: cit
 
 > Desarrollo Backend II (PBY2202) · Duoc UC — Evaluación Final Transversal (semana 9). Incluye el trabajo de Exp1 S3 (seguridad) y Exp3 S8 (OpenAPI + HATEOAS).
 
-**Video de presentación:** `docs/video/` (ver sección [Entrega](#entrega)).
+**Video de presentación (7:42 min):** [Ver video](https://github.com/jopidev/DESARROLLO-BACKEND-II_002A/raw/main/docs/video/Video%20presentacion%20de%20informe.mp4)
 
 ## Ejecución rápida
 
@@ -191,5 +191,5 @@ docs/pruebas-seguridad.http                                  pruebas manuales
 ## Entrega
 
 - Informe: `docs/Informe_EFT_PetSalud.pdf`
-- Video (7–10 min): `docs/video/` o enlace indicado en este README
+- Video de presentación (7:42 min): [Ver video](https://github.com/jopidev/DESARROLLO-BACKEND-II_002A/raw/main/docs/video/Video%20presentacion%20de%20informe.mp4) - archivo en `docs/video/`
 - Repositorio: https://github.com/jopidev/DESARROLLO-BACKEND-II_002A
