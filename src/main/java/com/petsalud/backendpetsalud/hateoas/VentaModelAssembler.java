@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import com.petsalud.backendpetsalud.controller.InventarioController;
 import com.petsalud.backendpetsalud.controller.ProductoController;
 import com.petsalud.backendpetsalud.controller.RecompensaController;
 import com.petsalud.backendpetsalud.controller.UsuarioController;
@@ -46,6 +47,10 @@ public class VentaModelAssembler implements RepresentationModelAssembler<Venta, 
         if (authz.tieneRol(Rol.GERENTE)) {
             modelo.add(linkTo(methodOn(VentaController.class).listarTodasLasVentas())
                     .withRel("ventas").withTitle("Reporte de todas las ventas (GERENTE)"));
+        }
+        if (venta.getSucursal() != null && authz.esStaff()) {
+            modelo.add(linkTo(methodOn(InventarioController.class).obtenerSucursal(venta.getSucursal().getId()))
+                    .withRel("sucursal").withTitle(venta.getSucursal().getNombre()));
         }
         return modelo;
     }

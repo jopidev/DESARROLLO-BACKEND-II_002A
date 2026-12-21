@@ -4,8 +4,6 @@ import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.RecompensaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
-import com.petsalud.backendpetsalud.service.RecompensaService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -15,21 +13,41 @@ import java.util.Optional;
 @Service
 public class RecompensaServiceImpl implements RecompensaService {
 
-    @Autowired
-    private RecompensaRepository recompensaRepository;
+    private final RecompensaRepository recompensaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    public RecompensaServiceImpl(RecompensaRepository recompensaRepository, UsuarioRepository usuarioRepository) {
+        this.recompensaRepository = recompensaRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     @Override
     public Recompensa agregarRecompensa(Long usuarioId, Recompensa recompensa) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-
         recompensa.setUsuario(usuario);
         recompensa.setFecha(LocalDateTime.now());
-
         return recompensaRepository.save(recompensa);
+    }
+
+    @Override
+    public Optional<Recompensa> otorgarPuntos(Usuario usuario, int puntos, String descripcion) {
+        if (usuario == null || puntos <= 0) {
+            return Optional.empty();
+        }
+        return Optional.of(recompensaRepository.save(Recompensa.builder()
+                .usuario(usuario)
+                .puntos(puntos)
+                .descripcion(descripcion)
+                .fecha(LocalDateTime.now())
+                .build()));
+    }
+
+    @Override
+    public int totalPuntos(Long usuarioId) {
+        return recompensaRepository.findByUsuarioId(usuarioId).stream()
+                .mapToInt(r -> r.getPuntos() == null ? 0 : r.getPuntos())
+                .sum();
     }
 
     @Override

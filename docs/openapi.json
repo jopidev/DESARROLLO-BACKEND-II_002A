@@ -2,7 +2,7 @@
   "openapi" : "3.0.1",
   "info" : {
     "title" : "API Backend Clinica Veterinaria PetSalud",
-    "description" : "API REST de la Clinica Veterinaria PetSalud: mascotas, citas, expedientes medicos, productos, ventas, recompensas y notificaciones.\n\n**Autenticacion:** obtenga un token con `POST /api/auth/login` y presione **Authorize** para enviarlo como `Bearer <token>`.\n\n**HATEOAS:** las respuestas usan HAL (`application/hal+json`). Cada recurso incluye `_links` con su URL (`self`), los recursos relacionados y las acciones disponibles segun el rol del usuario. Las colecciones devuelven los elementos en `_embedded`.\n\n**Roles:** CLIENTE (solo sus datos), EMPLEADO (atencion e inventario) y GERENTE (administracion, reportes y auditoria).",
+    "description" : "API REST de la Clinica Veterinaria PetSalud: mascotas, citas, expedientes medicos, productos, inventario por sucursal, pedidos a proveedores, ventas, recompensas, notificaciones, reportes y derechos de privacidad del titular.\n\n**Procesos automaticos:** recordatorios diarios de citas, vacunas y controles; revision horaria de stock con pedidos automaticos a proveedores; puntos de fidelizacion por compras y servicios.\n\n**Autenticacion:** obtenga un token con `POST /api/auth/login` y presione **Authorize** para enviarlo como `Bearer <token>`.\n\n**HATEOAS:** las respuestas usan HAL (`application/hal+json`). Cada recurso incluye `_links` con su URL (`self`), los recursos relacionados y las acciones disponibles segun el rol del usuario. Las colecciones devuelven los elementos en `_embedded`.\n\n**Roles:** CLIENTE (solo sus datos), EMPLEADO (atencion e inventario) y GERENTE (administracion, reportes y auditoria).",
     "contact" : {
       "name" : "Grupo PetSalud - Desarrollo Backend II",
       "url" : "https://github.com/jopidev/DESARROLLO-BACKEND-II_002A"
@@ -10,7 +10,7 @@
     "license" : {
       "name" : "Uso academico - Duoc UC"
     },
-    "version" : "v1.2.0"
+    "version" : "v2.0.0"
   },
   "externalDocs" : {
     "description" : "Especificacion HAL (Hypertext Application Language)",
@@ -39,6 +39,9 @@
     "name" : "Productos",
     "description" : "Catalogo e inventario de productos"
   }, {
+    "name" : "Inventario",
+    "description" : "Stock por sucursal en tiempo real y pedidos automaticos a proveedores"
+  }, {
     "name" : "Ventas",
     "description" : "Registro de ventas y detalle de productos"
   }, {
@@ -50,6 +53,12 @@
   }, {
     "name" : "Usuarios",
     "description" : "Perfiles y administracion de usuarios"
+  }, {
+    "name" : "Privacidad",
+    "description" : "Derechos del titular: acceso, consentimiento y supresion (Ley 19.628 / 21.719)"
+  }, {
+    "name" : "Reportes",
+    "description" : "Productos y servicios mas demandados y tendencias de compra (GERENTE)"
   }, {
     "name" : "Auditoria",
     "description" : "Monitoreo de eventos de seguridad (GERENTE)"
@@ -166,16 +175,6 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "Perfil actualizado",
-            "content" : {
-              "application/hal+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Usuario"
-                }
-              }
-            }
-          },
           "400" : {
             "description" : "Datos invalidos",
             "content" : {
@@ -192,6 +191,16 @@
                   "errores" : {
                     "nombre" : "no debe estar vacio"
                   }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Perfil actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
                 }
               }
             }
@@ -341,6 +350,9 @@
           "example" : 1
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
           "200" : {
             "description" : "Producto encontrado",
             "content" : {
@@ -374,9 +386,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -465,6 +474,16 @@
           "required" : true
         },
         "responses" : {
+          "200" : {
+            "description" : "Producto actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Datos invalidos",
             "content" : {
@@ -481,16 +500,6 @@
                   "errores" : {
                     "nombre" : "no debe estar vacio"
                   }
-                }
-              }
-            }
-          },
-          "200" : {
-            "description" : "Producto actualizado",
-            "content" : {
-              "application/hal+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Producto"
                 }
               }
             }
@@ -615,6 +624,87 @@
                   "error" : "Internal Server Error",
                   "mensaje" : "Error interno del servidor",
                   "ruta" : "/api/productos/{id}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/privacidad/consentimiento" : {
+      "put" : {
+        "tags" : [ "Privacidad" ],
+        "summary" : "Aceptar o revocar comunicaciones comerciales",
+        "description" : "Las campanas (promociones, adopcion, eventos) solo se envian a clientes con este consentimiento.",
+        "operationId" : "actualizarConsentimiento",
+        "parameters" : [ {
+          "name" : "marketing",
+          "in" : "query",
+          "description" : "true para aceptar, false para revocar",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          },
+          "example" : false
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Consentimiento actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/privacidad/consentimiento"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/privacidad/consentimiento"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/privacidad/consentimiento"
                 }
               }
             }
@@ -1014,6 +1104,276 @@
         }
       }
     },
+    "/api/inventario/productos/{productoId}/sucursales/{sucursalId}" : {
+      "put" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Ajustar stock de una sucursal",
+        "description" : "Ingreso (delta positivo) o merma (delta negativo). Actualiza el stock total del producto y genera un pedido automatico si queda en el umbral o bajo el.",
+        "operationId" : "ajustarStock",
+        "parameters" : [ {
+          "name" : "productoId",
+          "in" : "path",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        }, {
+          "name" : "sucursalId",
+          "in" : "path",
+          "description" : "ID de la sucursal",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "delta",
+          "in" : "query",
+          "description" : "Unidades a sumar (+) o restar (-)",
+          "required" : true,
+          "schema" : {
+            "maximum" : 10000,
+            "minimum" : -10000,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "example" : 10
+        }, {
+          "name" : "umbralMinimo",
+          "in" : "query",
+          "description" : "Umbral minimo para reposicion automatica",
+          "required" : false,
+          "schema" : {
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          },
+          "example" : 5
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "El ajuste deja el stock negativo",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/inventario/productos/{productoId}/sucursales/{sucursalId}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Stock actualizado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockSucursal"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Producto o sucursal inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 404,
+                  "error" : "Not Found",
+                  "mensaje" : "Recurso no encontrado",
+                  "ruta" : "/api/inventario/productos/{productoId}/sucursales/{sucursalId}"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/productos/{productoId}/sucursales/{sucursalId}"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/productos/{productoId}/sucursales/{sucursalId}"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/productos/{productoId}/sucursales/{sucursalId}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/pedidos/{id}/recibir" : {
+      "put" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Registrar la recepcion de un pedido",
+        "description" : "Suma las unidades al stock de la sucursal y al total del producto.",
+        "operationId" : "recibirPedido",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del pedido",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "409" : {
+            "description" : "El pedido ya fue recibido o cancelado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 409,
+                  "error" : "Conflict",
+                  "mensaje" : "Conflicto de datos",
+                  "ruta" : "/api/inventario/pedidos/{id}/recibir"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 404,
+                  "error" : "Not Found",
+                  "mensaje" : "Recurso no encontrado",
+                  "ruta" : "/api/inventario/pedidos/{id}/recibir"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Pedido recibido",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoProveedor"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/pedidos/{id}/recibir"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/pedidos/{id}/recibir"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/pedidos/{id}/recibir"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/citas/{id}/estado" : {
       "put" : {
         "tags" : [ "Citas" ],
@@ -1224,7 +1584,7 @@
       "post" : {
         "tags" : [ "Ventas" ],
         "summary" : "Registrar una venta",
-        "description" : "Registra la compra de uno o mas productos (1 a 100) y calcula el total. El CLIENTE solo puede registrar compras a su nombre.",
+        "description" : "Registra la compra de uno o mas productos (1 a 100; un ID repetido suma unidades) en una sucursal (por defecto la casa matriz). En una sola transaccion: descuenta el stock de la sucursal y el total, otorga 1 punto de fidelizacion por cada $100 y genera un pedido automatico al proveedor si el stock queda en el umbral minimo. El CLIENTE solo puede registrar compras a su nombre.",
         "operationId" : "realizarVenta",
         "parameters" : [ {
           "name" : "usuarioId",
@@ -1236,6 +1596,16 @@
             "format" : "int64"
           },
           "example" : 3
+        }, {
+          "name" : "sucursalId",
+          "in" : "query",
+          "description" : "ID de la sucursal (opcional, por defecto casa matriz)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
         } ],
         "requestBody" : {
           "description" : "IDs de los productos vendidos",
@@ -1254,6 +1624,43 @@
           "required" : true
         },
         "responses" : {
+          "409" : {
+            "description" : "Stock modificado por otra venta concurrente (reintentar)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 409,
+                  "error" : "Conflict",
+                  "mensaje" : "Conflicto de datos",
+                  "ruta" : "/api/ventas"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Lista vacia, producto inexistente o sin stock en la sucursal",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/ventas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Venta registrada",
             "content" : {
@@ -1304,26 +1711,6 @@
                         } ]
                       }
                     }
-                  }
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Lista vacia o producto inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                },
-                "example" : {
-                  "fecha" : "2026-12-14T23:10:05.123Z",
-                  "status" : 400,
-                  "error" : "Bad Request",
-                  "mensaje" : "Datos de entrada invalidos",
-                  "ruta" : "/api/ventas",
-                  "errores" : {
-                    "nombre" : "no debe estar vacio"
                   }
                 }
               }
@@ -1656,26 +2043,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Puntos invalidos o usuario inexistente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                },
-                "example" : {
-                  "fecha" : "2026-12-14T23:10:05.123Z",
-                  "status" : 400,
-                  "error" : "Bad Request",
-                  "mensaje" : "Datos de entrada invalidos",
-                  "ruta" : "/api/recompensas/usuario/{usuarioId}",
-                  "errores" : {
-                    "nombre" : "no debe estar vacio"
-                  }
-                }
-              }
-            }
-          },
           "201" : {
             "description" : "Recompensa registrada",
             "content" : {
@@ -1711,6 +2078,26 @@
                         }
                       }
                     }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Puntos invalidos o usuario inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/recompensas/usuario/{usuarioId}",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
                   }
                 }
               }
@@ -1858,6 +2245,26 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Datos invalidos (precio/stock negativo, HTML en texto)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/productos",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "201" : {
             "description" : "Producto creado",
             "content" : {
@@ -1887,26 +2294,6 @@
                         }
                       }
                     }
-                  }
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Datos invalidos (precio/stock negativo, HTML en texto)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                },
-                "example" : {
-                  "fecha" : "2026-12-14T23:10:05.123Z",
-                  "status" : 400,
-                  "error" : "Bad Request",
-                  "mensaje" : "Datos de entrada invalidos",
-                  "ruta" : "/api/productos",
-                  "errores" : {
-                    "nombre" : "no debe estar vacio"
                   }
                 }
               }
@@ -2157,6 +2544,182 @@
         }
       }
     },
+    "/api/notificaciones/recordatorios" : {
+      "post" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Ejecutar los recordatorios automaticos",
+        "description" : "El proceso corre todos los dias a las 08:00; este endpoint lo ejecuta en el momento. Notifica citas de las proximas 48 h y vacunas/controles de los proximos 7 dias (una sola vez). Solo GERENTE.",
+        "operationId" : "ejecutarRecordatorios",
+        "responses" : {
+          "200" : {
+            "description" : "Resumen de recordatorios enviados",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumenRecordatorios"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/recordatorios"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/recordatorios"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/recordatorios"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/campanas" : {
+      "post" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Enviar una campana masiva",
+        "description" : "Promociones, campanas de adopcion o eventos especiales. Solo llega a clientes activos que aceptaron comunicaciones comerciales (consentimiento, Ley de Proteccion de Datos). Solo GERENTE.",
+        "operationId" : "enviarCampana",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampanaRequest"
+              },
+              "example" : {
+                "tipo" : "Adopcion",
+                "mensaje" : "Jornada de adopcion este sabado en sucursal Providencia"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Campana enviada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoCampana"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Tipo no permitido o mensaje con HTML",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/notificaciones/campanas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/notificaciones/campanas"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/notificaciones/campanas"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/notificaciones/campanas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mascotas/propietario/{propietarioId}" : {
       "get" : {
         "tags" : [ "Mascotas" ],
@@ -2388,6 +2951,289 @@
                   "error" : "Internal Server Error",
                   "mensaje" : "Error interno del servidor",
                   "ruta" : "/api/mascotas/propietario/{propietarioId}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/revision-stock" : {
+      "post" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Ejecutar la revision automatica de stock",
+        "description" : "Normalmente corre cada hora; este endpoint la ejecuta en el momento. Solo GERENTE.",
+        "operationId" : "revisarStock",
+        "responses" : {
+          "200" : {
+            "description" : "Cantidad de pedidos automaticos generados",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/revision-stock"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/revision-stock"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/revision-stock"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/pedidos" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Listar pedidos a proveedores",
+        "description" : "Filtro opcional por estado.",
+        "operationId" : "listarPedidos",
+        "parameters" : [ {
+          "name" : "estado",
+          "in" : "query",
+          "description" : "Estado del pedido",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "RECIBIDO", "CANCELADO" ]
+          },
+          "example" : "PENDIENTE"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de pedidos",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Crear un pedido manual a proveedor",
+        "operationId" : "crearPedido",
+        "parameters" : [ {
+          "name" : "productoId",
+          "in" : "query",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "sucursalId",
+          "in" : "query",
+          "description" : "ID de la sucursal",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "cantidad",
+          "in" : "query",
+          "description" : "Unidades",
+          "required" : true,
+          "schema" : {
+            "maximum" : 10000,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "example" : 12
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Pedido creado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoProveedor"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Cantidad invalida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/inventario/pedidos",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Producto o sucursal inexistente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 404,
+                  "error" : "Not Found",
+                  "mensaje" : "Recurso no encontrado",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/pedidos"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/pedidos"
                 }
               }
             }
@@ -2808,26 +3654,6 @@
           "example" : "Control anual"
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Datos invalidos (fecha pasada, mascota o veterinario inexistente, texto con HTML)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                },
-                "example" : {
-                  "fecha" : "2026-12-14T23:10:05.123Z",
-                  "status" : 400,
-                  "error" : "Bad Request",
-                  "mensaje" : "Datos de entrada invalidos",
-                  "ruta" : "/api/citas",
-                  "errores" : {
-                    "nombre" : "no debe estar vacio"
-                  }
-                }
-              }
-            }
-          },
           "201" : {
             "description" : "Cita creada; cabecera Location con la URL del recurso",
             "content" : {
@@ -2895,6 +3721,26 @@
               }
             }
           },
+          "400" : {
+            "description" : "Datos invalidos (fecha pasada, mascota o veterinario inexistente, texto con HTML)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 400,
+                  "error" : "Bad Request",
+                  "mensaje" : "Datos de entrada invalidos",
+                  "ruta" : "/api/citas",
+                  "errores" : {
+                    "nombre" : "no debe estar vacio"
+                  }
+                }
+              }
+            }
+          },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
             "content" : {
@@ -2953,13 +3799,28 @@
       "post" : {
         "tags" : [ "Autenticacion" ],
         "summary" : "Registro publico de clientes",
-        "description" : "Crea siempre un usuario CLIENTE (el rol no se acepta desde el cliente). Password: 8+ caracteres con mayuscula, minuscula, numero y simbolo.",
+        "description" : "Crea siempre un usuario CLIENTE (el rol no se acepta desde el cliente). Password: 8+ caracteres con mayuscula, minuscula, numero y simbolo. Requiere aceptar la politica de privacidad (aceptaPoliticaPrivacidad=true); aceptaMarketing es opcional.",
         "operationId" : "registro",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/RegistroRequest"
+              },
+              "examples" : {
+                "cliente" : {
+                  "description" : "cliente",
+                  "value" : {
+                    "email" : "nuevo@petsalud.cl",
+                    "password" : "Segura#2025",
+                    "nombre" : "Nuevo",
+                    "apellido" : "Cliente",
+                    "telefono" : "+56 9 1234 5678",
+                    "direccion" : "Av. Siempre Viva 123",
+                    "aceptaPoliticaPrivacidad" : true,
+                    "aceptaMarketing" : true
+                  }
+                }
               }
             }
           },
@@ -3057,23 +3918,6 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Credenciales invalidas (mensaje generico)",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ErrorRespuesta"
-                },
-                "example" : {
-                  "fecha" : "2026-12-14T23:10:05.123Z",
-                  "status" : 401,
-                  "error" : "No autorizado",
-                  "mensaje" : "Credenciales invalidas",
-                  "ruta" : "/api/auth/login"
-                }
-              }
-            }
-          },
           "429" : {
             "description" : "Cuenta bloqueada temporalmente por fuerza bruta",
             "content" : {
@@ -3086,6 +3930,23 @@
                   "status" : 429,
                   "error" : "Cuenta bloqueada temporalmente",
                   "mensaje" : "Demasiados intentos fallidos. Intente nuevamente en 15 minutos",
+                  "ruta" : "/api/auth/login"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Credenciales invalidas (mensaje generico)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Credenciales invalidas",
                   "ruta" : "/api/auth/login"
                 }
               }
@@ -3186,6 +4047,9 @@
           "example" : 1
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
           "200" : {
             "description" : "Venta encontrada",
             "content" : {
@@ -3240,9 +4104,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -3446,6 +4307,319 @@
         }
       }
     },
+    "/api/reportes" : {
+      "get" : {
+        "tags" : [ "Reportes" ],
+        "summary" : "Indice de reportes",
+        "description" : "Punto de entrada HATEOAS: enlaces a cada reporte. Solo GERENTE.",
+        "operationId" : "indice",
+        "responses" : {
+          "200" : {
+            "description" : "Enlaces a los reportes disponibles",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/reportes"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/reportes"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/reportes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/ventas-mensuales" : {
+      "get" : {
+        "tags" : [ "Reportes" ],
+        "summary" : "Tendencia de compras por mes",
+        "description" : "Cantidad de ventas, total y ticket promedio por mes.",
+        "operationId" : "ventasMensuales",
+        "responses" : {
+          "200" : {
+            "description" : "Serie mensual de ventas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/reportes/ventas-mensuales"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/reportes/ventas-mensuales"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/reportes/ventas-mensuales"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/servicios" : {
+      "get" : {
+        "tags" : [ "Reportes" ],
+        "summary" : "Servicios veterinarios mas demandados",
+        "description" : "Atenciones agrupadas por tipo (consulta, vacuna, desparasitacion, control, laboratorio, cirugia).",
+        "operationId" : "serviciosMasDemandados",
+        "responses" : {
+          "200" : {
+            "description" : "Atenciones por tipo de servicio",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/reportes/servicios"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/reportes/servicios"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/reportes/servicios"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/productos-mas-vendidos" : {
+      "get" : {
+        "tags" : [ "Reportes" ],
+        "summary" : "Productos mas demandados",
+        "description" : "Ranking por unidades vendidas e ingresos.",
+        "operationId" : "productosMasVendidos",
+        "parameters" : [ {
+          "name" : "limite",
+          "in" : "query",
+          "description" : "Cantidad de productos del ranking (1-50)",
+          "required" : false,
+          "schema" : {
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          },
+          "example" : 5
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Ranking de productos",
+            "content" : {
+              "application/hal+json" : {
+                "examples" : {
+                  "ranking" : {
+                    "description" : "ranking",
+                    "value" : {
+                      "_embedded" : {
+                        "productos" : [ {
+                          "productoId" : 1,
+                          "nombre" : "Alimento Premium Perro 15kg",
+                          "categoria" : "Alimentos",
+                          "unidades" : 3,
+                          "ingresos" : 119970
+                        }, {
+                          "productoId" : 2,
+                          "nombre" : "Collar Antipulgas",
+                          "categoria" : "Accesorios",
+                          "unidades" : 1,
+                          "ingresos" : 15990
+                        } ]
+                      },
+                      "_links" : {
+                        "self" : {
+                          "href" : "http://localhost:8080/api/reportes/productos-mas-vendidos?limite=5"
+                        },
+                        "reportes" : {
+                          "href" : "http://localhost:8080/api/reportes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/reportes/productos-mas-vendidos"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/reportes/productos-mas-vendidos"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/reportes/productos-mas-vendidos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/recompensas" : {
       "get" : {
         "tags" : [ "Recompensas" ],
@@ -3530,6 +4704,9 @@
           "example" : 1
         } ],
         "responses" : {
+          "404" : {
+            "description" : "No existe"
+          },
           "200" : {
             "description" : "Recompensa encontrada",
             "content" : {
@@ -3569,9 +4746,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -3855,6 +5029,77 @@
         }
       }
     },
+    "/api/privacidad/mis-datos" : {
+      "get" : {
+        "tags" : [ "Privacidad" ],
+        "summary" : "Exportar mis datos personales",
+        "description" : "Derecho de acceso y portabilidad: perfil, consentimientos, mascotas con su historial clinico, compras y puntos del usuario autenticado. Nunca incluye la contrasena.",
+        "operationId" : "misDatos",
+        "responses" : {
+          "200" : {
+            "description" : "Datos personales del titular",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DatosPersonales"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/privacidad/mis-datos"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/privacidad/mis-datos"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/privacidad/mis-datos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notificaciones/{id}" : {
       "get" : {
         "tags" : [ "Notificaciones" ],
@@ -3873,9 +5118,6 @@
           "example" : 1
         } ],
         "responses" : {
-          "404" : {
-            "description" : "No existe"
-          },
           "200" : {
             "description" : "Notificacion encontrada",
             "content" : {
@@ -3885,6 +5127,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "No existe"
           },
           "401" : {
             "description" : "No autenticado: falta el token JWT o es invalido/expirado",
@@ -4150,6 +5395,465 @@
                   "error" : "Internal Server Error",
                   "mensaje" : "Error interno del servidor",
                   "ruta" : "/api/mascotas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/sucursales" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Listar sucursales",
+        "description" : "Las 4 sucursales de la clinica (RM y Valparaiso).",
+        "operationId" : "listarSucursales",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de sucursales",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/sucursales"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/sucursales"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/sucursales"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/sucursales/{id}" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Obtener una sucursal",
+        "operationId" : "obtenerSucursal",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la sucursal",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Sucursal encontrada",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Sucursal"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/sucursales/{id}"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/sucursales/{id}"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/sucursales/{id}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/sucursales/{id}/stock" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Stock de una sucursal",
+        "description" : "Cantidad, umbral minimo y si el stock es critico.",
+        "operationId" : "stockPorSucursal",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la sucursal",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de stock",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/sucursales/{id}/stock"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/sucursales/{id}/stock"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/sucursales/{id}/stock"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/productos/{productoId}" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Stock de un producto en todas las sucursales",
+        "description" : "Consulta en tiempo real del stock por sucursal; el stock total esta en el producto.",
+        "operationId" : "stockPorProducto",
+        "parameters" : [ {
+          "name" : "productoId",
+          "in" : "path",
+          "description" : "ID del producto",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de stock por sucursal",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/productos/{productoId}"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/productos/{productoId}"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/productos/{productoId}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/pedidos/{id}" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Obtener un pedido",
+        "description" : "El enlace 'recibir' aparece solo si el pedido esta PENDIENTE.",
+        "operationId" : "obtenerPedido",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID del pedido",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Pedido encontrado",
+            "content" : {
+              "application/hal+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PedidoProveedor"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/pedidos/{id}"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/pedidos/{id}"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/pedidos/{id}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/critico" : {
+      "get" : {
+        "tags" : [ "Inventario" ],
+        "summary" : "Stock critico",
+        "description" : "Productos en el umbral minimo o bajo el, en todas las sucursales.",
+        "operationId" : "stockCritico",
+        "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de stock critico",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/inventario/critico"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/inventario/critico"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/inventario/critico"
                 }
               }
             }
@@ -4831,6 +6535,12 @@
           "example" : "2026-12-31T23:59:59"
         } ],
         "responses" : {
+          "200" : {
+            "description" : "Coleccion HAL de citas",
+            "content" : {
+              "application/hal+json" : { }
+            }
+          },
           "400" : {
             "description" : "Formato de fecha invalido",
             "content" : {
@@ -4849,12 +6559,6 @@
                   }
                 }
               }
-            }
-          },
-          "200" : {
-            "description" : "Coleccion HAL de citas",
-            "content" : {
-              "application/hal+json" : { }
             }
           },
           "401" : {
@@ -5071,6 +6775,70 @@
           }
         }
       }
+    },
+    "/api/privacidad/mi-cuenta" : {
+      "delete" : {
+        "tags" : [ "Privacidad" ],
+        "summary" : "Suprimir mi cuenta (derecho de supresion)",
+        "description" : "Anonimiza los datos de contacto, desactiva la cuenta e invalida los tokens emitidos. El historial clinico de la mascota se conserva sin datos que identifiquen al titular. Solo CLIENTE.",
+        "operationId" : "suprimirCuenta",
+        "responses" : {
+          "204" : {
+            "description" : "Cuenta suprimida"
+          },
+          "401" : {
+            "description" : "No autenticado: falta el token JWT o es invalido/expirado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 401,
+                  "error" : "No autorizado",
+                  "mensaje" : "Se requiere autenticacion",
+                  "ruta" : "/api/privacidad/mi-cuenta"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Prohibido: el rol del usuario no permite la operacion o el recurso no le pertenece",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 403,
+                  "error" : "Prohibido",
+                  "mensaje" : "No tiene permisos para este recurso",
+                  "ruta" : "/api/privacidad/mi-cuenta"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Error interno (sin detalles tecnicos)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorRespuesta"
+                },
+                "example" : {
+                  "fecha" : "2026-12-14T23:10:05.123Z",
+                  "status" : 500,
+                  "error" : "Internal Server Error",
+                  "mensaje" : "Error interno del servidor",
+                  "ruta" : "/api/privacidad/mi-cuenta"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -5098,39 +6866,6 @@
             "maxLength" : 150,
             "minLength" : 0,
             "type" : "string"
-          }
-        }
-      },
-      "Usuario" : {
-        "required" : [ "email" ],
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "email" : {
-            "maxLength" : 120,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "password" : {
-            "type" : "string",
-            "writeOnly" : true
-          },
-          "nombre" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "apellido" : {
-            "maxLength" : 60,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "rol" : {
-            "type" : "string",
-            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
           }
         }
       },
@@ -5178,6 +6913,56 @@
         },
         "description" : "Formato uniforme de error de la API PetSalud"
       },
+      "Usuario" : {
+        "required" : [ "email" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "writeOnly" : true
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "CLIENTE", "EMPLEADO", "GERENTE" ]
+          },
+          "activo" : {
+            "type" : "boolean",
+            "readOnly" : true
+          },
+          "consentimientoDatos" : {
+            "type" : "boolean",
+            "readOnly" : true
+          },
+          "consentimientoMarketing" : {
+            "type" : "boolean",
+            "readOnly" : true
+          },
+          "fechaConsentimiento" : {
+            "type" : "string",
+            "format" : "date-time",
+            "readOnly" : true
+          }
+        }
+      },
       "Producto" : {
         "required" : [ "nombre", "precio", "stock" ],
         "type" : "object",
@@ -5205,6 +6990,39 @@
           },
           "categoria" : {
             "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "proveedor" : {
+            "$ref" : "#/components/schemas/Proveedor"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "readOnly" : true
+          }
+        }
+      },
+      "Proveedor" : {
+        "required" : [ "nombre" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefono" : {
+            "maxLength" : 20,
             "minLength" : 0,
             "type" : "string"
           }
@@ -5244,6 +7062,101 @@
           },
           "propietario" : {
             "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "StockSucursal" : {
+        "required" : [ "cantidad", "umbralMinimo" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "producto" : {
+            "$ref" : "#/components/schemas/Producto"
+          },
+          "sucursal" : {
+            "$ref" : "#/components/schemas/Sucursal"
+          },
+          "cantidad" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "umbralMinimo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "readOnly" : true
+          },
+          "critico" : {
+            "type" : "boolean",
+            "readOnly" : true
+          }
+        }
+      },
+      "Sucursal" : {
+        "required" : [ "nombre" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "region" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "direccion" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "PedidoProveedor" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "producto" : {
+            "$ref" : "#/components/schemas/Producto"
+          },
+          "sucursal" : {
+            "$ref" : "#/components/schemas/Sucursal"
+          },
+          "proveedor" : {
+            "$ref" : "#/components/schemas/Proveedor"
+          },
+          "cantidad" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "RECIBIDO", "CANCELADO" ]
+          },
+          "automatico" : {
+            "type" : "boolean"
+          },
+          "fechaCreacion" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fechaRecepcion" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -5298,6 +7211,13 @@
             "items" : {
               "$ref" : "#/components/schemas/Producto"
             }
+          },
+          "sucursal" : {
+            "$ref" : "#/components/schemas/Sucursal"
+          },
+          "puntosOtorgados" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -5400,6 +7320,61 @@
           }
         }
       },
+      "ResumenRecordatorios" : {
+        "type" : "object",
+        "properties" : {
+          "ejecutado" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "citas" : {
+            "type" : "integer",
+            "description" : "Recordatorios de citas proximas (48 h)",
+            "format" : "int32",
+            "example" : 1
+          },
+          "controles" : {
+            "type" : "integer",
+            "description" : "Recordatorios de vacunas/controles (7 dias)",
+            "format" : "int32",
+            "example" : 1
+          }
+        },
+        "description" : "Resumen de recordatorios enviados"
+      },
+      "CampanaRequest" : {
+        "required" : [ "mensaje", "tipo" ],
+        "type" : "object",
+        "properties" : {
+          "tipo" : {
+            "pattern" : "Promocion|Adopcion|Evento",
+            "type" : "string",
+            "example" : "Promocion",
+            "enum" : [ "Promocion", "Adopcion", "Evento" ]
+          },
+          "mensaje" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string",
+            "example" : "20% de descuento en alimentos Royal Canin hasta el domingo"
+          }
+        }
+      },
+      "ResultadoCampana" : {
+        "type" : "object",
+        "properties" : {
+          "tipo" : {
+            "type" : "string",
+            "example" : "Promocion"
+          },
+          "destinatarios" : {
+            "type" : "integer",
+            "description" : "Clientes con consentimiento comercial notificados",
+            "format" : "int32",
+            "example" : 1
+          }
+        }
+      },
       "ExpedienteMedico" : {
         "required" : [ "descripcion" ],
         "type" : "object",
@@ -5428,6 +7403,19 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "CONSULTA", "VACUNA", "DESPARASITACION", "CONTROL", "LABORATORIO", "CIRUGIA" ]
+          },
+          "resultadoLaboratorio" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "proximoControl" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "mascota" : {
             "$ref" : "#/components/schemas/Mascota"
           },
@@ -5437,7 +7425,7 @@
         }
       },
       "RegistroRequest" : {
-        "required" : [ "email", "nombre", "password" ],
+        "required" : [ "aceptaPoliticaPrivacidad", "email", "nombre", "password" ],
         "type" : "object",
         "properties" : {
           "email" : {
@@ -5469,6 +7457,16 @@
             "maxLength" : 150,
             "minLength" : 0,
             "type" : "string"
+          },
+          "aceptaPoliticaPrivacidad" : {
+            "type" : "boolean",
+            "description" : "Consentimiento obligatorio para el tratamiento de datos personales y medicos de la mascota",
+            "example" : true
+          },
+          "aceptaMarketing" : {
+            "type" : "boolean",
+            "description" : "Consentimiento opcional para recibir promociones y campanas",
+            "example" : true
           }
         }
       },
@@ -5509,6 +7507,138 @@
           }
         }
       },
+      "CompraDatos" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "puntos" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DatosPersonales" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "apellido" : {
+            "type" : "string"
+          },
+          "telefono" : {
+            "type" : "string"
+          },
+          "direccion" : {
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string"
+          },
+          "consentimientoDatos" : {
+            "type" : "boolean"
+          },
+          "consentimientoMarketing" : {
+            "type" : "boolean"
+          },
+          "fechaConsentimiento" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mascotas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MascotaDatos"
+            }
+          },
+          "compras" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CompraDatos"
+            }
+          },
+          "puntosAcumulados" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificaciones" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "generado" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "description" : "Datos personales del titular"
+      },
+      "MascotaDatos" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "especie" : {
+            "type" : "string"
+          },
+          "raza" : {
+            "type" : "string"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "historial" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegistroClinicoDatos"
+            }
+          }
+        }
+      },
+      "RegistroClinicoDatos" : {
+        "type" : "object",
+        "properties" : {
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "diagnostico" : {
+            "type" : "string"
+          },
+          "tratamiento" : {
+            "type" : "string"
+          },
+          "proximoControl" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "EventoSeguridad" : {
         "type" : "object",
         "properties" : {
@@ -5518,7 +7648,7 @@
           },
           "tipo" : {
             "type" : "string",
-            "enum" : [ "LOGIN_EXITOSO", "LOGIN_FALLIDO", "CUENTA_BLOQUEADA", "TOKEN_INVALIDO", "ACCESO_NO_AUTENTICADO", "ACCESO_DENEGADO", "ENTRADA_RECHAZADA", "ACTIVIDAD_SOSPECHOSA" ]
+            "enum" : [ "LOGIN_EXITOSO", "LOGIN_FALLIDO", "CUENTA_BLOQUEADA", "TOKEN_INVALIDO", "ACCESO_NO_AUTENTICADO", "ACCESO_DENEGADO", "ENTRADA_RECHAZADA", "ACTIVIDAD_SOSPECHOSA", "DATOS_EXPORTADOS", "CONSENTIMIENTO_ACTUALIZADO", "CUENTA_SUPRIMIDA" ]
           },
           "usuario" : {
             "type" : "string"

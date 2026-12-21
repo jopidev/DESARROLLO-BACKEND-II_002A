@@ -16,6 +16,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -62,6 +63,21 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Rol rol;
+
+    /** false cuando el titular ejercio su derecho de supresion: la cuenta no puede iniciar sesion. */
+    @Builder.Default
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean activo = true;
+
+    // ---- Consentimiento (Ley 19.628 / Ley 21.719 de Proteccion de Datos Personales) ----
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean consentimientoDatos;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Boolean consentimientoMarketing;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private LocalDateTime fechaConsentimiento;
 
     // Relaciones (no se serializan para evitar recursion y exposicion de datos)
     @JsonIgnore

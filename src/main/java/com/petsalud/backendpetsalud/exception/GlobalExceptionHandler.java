@@ -7,6 +7,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +67,23 @@ public class GlobalExceptionHandler {
         }
         log.error("Error de transaccion", ex);
         return ResponseEntity.internalServerError().body(cuerpo(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno", req));
+    }
+
+    @ExceptionHandler(ConflictoNegocioException.class)
+    public ResponseEntity<Map<String, Object>> conflicto(ConflictoNegocioException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(cuerpo(HttpStatus.CONFLICT, ex.getMessage(), req));
+    }
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<Map<String, Object>> noEncontrado(RecursoNoEncontradoException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(cuerpo(HttpStatus.NOT_FOUND, ex.getMessage(), req));
+    }
+
+    /** Bloqueo optimista (@Version): otra transaccion modifico el mismo stock al mismo tiempo. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> concurrencia(OptimisticLockingFailureException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(cuerpo(HttpStatus.CONFLICT,
+                "El recurso fue modificado por otra operacion; reintente", req));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

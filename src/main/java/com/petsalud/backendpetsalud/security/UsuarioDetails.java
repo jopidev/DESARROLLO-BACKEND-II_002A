@@ -19,8 +19,10 @@ public class UsuarioDetails implements UserDetails {
     private final String email;
     private final String password;
     private final Rol rol;
+    private final boolean activo;
 
     public UsuarioDetails(Usuario usuario) {
+        this.activo = !Boolean.FALSE.equals(usuario.getActivo());
         this.id = usuario.getId();
         this.email = usuario.getEmail();
         this.password = usuario.getPassword();
@@ -67,6 +69,7 @@ public class UsuarioDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        // Cuentas suprimidas (derecho de supresion) no pueden autenticarse
+        return activo;
     }
 }

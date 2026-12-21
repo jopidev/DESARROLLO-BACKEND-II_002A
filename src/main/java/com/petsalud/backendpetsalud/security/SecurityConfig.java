@@ -118,8 +118,11 @@ public class SecurityConfig {
                         // Publico
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         // Solo gerencia
-                        .requestMatchers("/api/auditoria/**").hasRole("GERENTE")
+                        .requestMatchers("/api/auditoria/**", "/api/reportes/**").hasRole("GERENTE")
+                        .requestMatchers(HttpMethod.POST, "/api/notificaciones/campanas", "/api/notificaciones/recordatorios",
+                                "/api/inventario/revision-stock").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.GET, "/api/ventas").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("GERENTE")
                         // Personal (empleados y gerentes)
@@ -127,6 +130,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasAnyRole("EMPLEADO", "GERENTE")
                         .requestMatchers(HttpMethod.GET, "/api/productos/stock-bajo").hasAnyRole("EMPLEADO", "GERENTE")
                         .requestMatchers(HttpMethod.POST, "/api/expedientes/**").hasAnyRole("EMPLEADO", "GERENTE")
+                        .requestMatchers("/api/inventario/**").hasAnyRole("EMPLEADO", "GERENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/privacidad/mi-cuenta").hasRole("CLIENTE")
                         // Todo lo demas requiere autenticacion; el detalle por rol/propiedad esta en @PreAuthorize
                         .anyRequest().authenticated())
                 .authenticationProvider(daoAuthenticationProvider())

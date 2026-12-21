@@ -48,8 +48,10 @@ public class CitaModelAssembler implements RepresentationModelAssembler<Cita, En
                     .withRel("cancelar").withTitle("DELETE - cancelar la cita"));
         }
         if (authz.esStaff()) {
-            modelo.add(linkTo(methodOn(CitaController.class).actualizarEstadoCita(cita.getId(), null))
-                    .withRel("actualizar-estado").withTitle("PUT - cambiar estado (solo EMPLEADO/GERENTE)"));
+            if (estaVigente(cita)) {
+                modelo.add(linkTo(methodOn(CitaController.class).actualizarEstadoCita(cita.getId(), null))
+                        .withRel("actualizar-estado").withTitle("PUT - cambiar estado (solo EMPLEADO/GERENTE)"));
+            }
             modelo.add(linkTo(methodOn(CitaController.class).listarTodasLasCitas()).withRel("citas"));
         }
         return modelo;

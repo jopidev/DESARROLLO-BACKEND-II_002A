@@ -35,7 +35,7 @@ Authorization: Bearer {{loginCliente.response.body.token}}
 POST {{base}}/api/auth/registro
 Content-Type: application/json
 
-{ "email": "nuevo@petsalud.cl", "password": "Segura#2025", "nombre": "Nuevo", "rol": "GERENTE" }
+{ "email": "nuevo@petsalud.cl", "password": "Segura#2025", "nombre": "Nuevo", "rol": "GERENTE", "aceptaPoliticaPrivacidad": true }
 
 ### ===================== Semana 8: OpenAPI + HATEOAS =====================
 

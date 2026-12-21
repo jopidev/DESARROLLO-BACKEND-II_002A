@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.petsalud.backendpetsalud.validation.SafeText;
 import jakarta.persistence.*;
@@ -33,6 +34,10 @@ public class Cita {
     @SafeText
     @Size(max = 255)
     private String motivo;
+
+    /** Evita enviar dos veces el recordatorio automatico de la cita. */
+    @JsonIgnore
+    private Boolean recordatorioEnviado;
 
     // Relaciones
     @ManyToOne

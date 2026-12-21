@@ -34,6 +34,10 @@ public class SecurityAuditService {
             TipoEventoSeguridad.ACCESO_DENEGADO, TipoEventoSeguridad.ACCESO_NO_AUTENTICADO,
             TipoEventoSeguridad.CUENTA_BLOQUEADA);
 
+    private static final Set<TipoEventoSeguridad> TIPOS_INFORMATIVOS = EnumSet.of(
+            TipoEventoSeguridad.LOGIN_EXITOSO, TipoEventoSeguridad.DATOS_EXPORTADOS,
+            TipoEventoSeguridad.CONSENTIMIENTO_ACTUALIZADO, TipoEventoSeguridad.CUENTA_SUPRIMIDA);
+
     private final Deque<EventoSeguridad> eventos = new ArrayDeque<>();
     private final Map<String, Deque<Instant>> fallosPorIp = new ConcurrentHashMap<>();
 
@@ -46,7 +50,7 @@ public class SecurityAuditService {
                 eventos.removeLast();
             }
         }
-        if (tipo == TipoEventoSeguridad.LOGIN_EXITOSO) {
+        if (TIPOS_INFORMATIVOS.contains(tipo)) {
             AUDIT.info("{} usuario={} ip={} ruta={} detalle={}", tipo, evento.usuario(), evento.ip(), evento.ruta(), evento.detalle());
         } else {
             AUDIT.warn("{} usuario={} ip={} ruta={} detalle={}", tipo, evento.usuario(), evento.ip(), evento.ruta(), evento.detalle());

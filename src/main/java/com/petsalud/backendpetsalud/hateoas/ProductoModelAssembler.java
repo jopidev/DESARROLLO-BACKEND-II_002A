@@ -1,5 +1,6 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import com.petsalud.backendpetsalud.controller.InventarioController;
 import com.petsalud.backendpetsalud.controller.ProductoController;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.entity.Rol;
@@ -40,6 +41,8 @@ public class ProductoModelAssembler implements RepresentationModelAssembler<Prod
                     .withRel("actualizar").withTitle("PUT - actualizar producto (EMPLEADO/GERENTE)"));
             modelo.add(linkTo(methodOn(ProductoController.class).listarProductosConStockBajo(UMBRAL_STOCK_BAJO))
                     .withRel("stock-bajo"));
+            modelo.add(linkTo(methodOn(InventarioController.class).stockPorProducto(id))
+                    .withRel("stock-sucursales").withTitle("Stock por sucursal en tiempo real"));
         }
         if (authz.tieneRol(Rol.GERENTE)) {
             modelo.add(linkTo(methodOn(ProductoController.class).eliminarProducto(id))

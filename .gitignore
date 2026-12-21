@@ -45,3 +45,6 @@ logs/
 .postman/
 postman/
 docs/PetSalud - OpenAPI y HATEOAS/
+
+# Salida local de probar-eft.ps1
+resultado-pruebas.txt

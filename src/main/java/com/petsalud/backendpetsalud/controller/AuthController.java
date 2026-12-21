@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -133,7 +134,14 @@ public class AuthController {
     /** Registro publico de clientes. El rol se fuerza a CLIENTE (no se acepta desde el cliente). */
     @PostMapping("/registro")
     @Operation(summary = "Registro publico de clientes",
-            description = "Crea siempre un usuario CLIENTE (el rol no se acepta desde el cliente). Password: 8+ caracteres con mayuscula, minuscula, numero y simbolo.")
+            description = "Crea siempre un usuario CLIENTE (el rol no se acepta desde el cliente). Password: 8+ caracteres con mayuscula, minuscula, numero y simbolo. "
+                    + "Requiere aceptar la politica de privacidad (aceptaPoliticaPrivacidad=true); aceptaMarketing es opcional.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = RegistroRequest.class),
+                    examples = @ExampleObject(name = "cliente", value = """
+                            { "email": "nuevo@petsalud.cl", "password": "Segura#2025", "nombre": "Nuevo",
+                              "apellido": "Cliente", "telefono": "+56 9 1234 5678", "direccion": "Av. Siempre Viva 123",
+                              "aceptaPoliticaPrivacidad": true, "aceptaMarketing": true }""")))
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Cliente registrado (sin password en la respuesta)",
                     content = @Content(mediaType = OpenApiConfig.HAL_JSON, schema = @Schema(implementation = Usuario.class))),
@@ -149,6 +157,9 @@ public class AuthController {
                 .telefono(request.telefono())
                 .direccion(request.direccion())
                 .rol(Rol.CLIENTE)
+                .consentimientoDatos(true)
+                .consentimientoMarketing(Boolean.TRUE.equals(request.aceptaMarketing()))
+                .fechaConsentimiento(LocalDateTime.now())
                 .build();
         EntityModel<Usuario> modelo = usuarioAssembler.toModel(usuarioService.registrarUsuario(usuario));
         modelo.add(linkTo(methodOn(AuthController.class).login(null, null))

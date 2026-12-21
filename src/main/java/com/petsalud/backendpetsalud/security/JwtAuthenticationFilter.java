@@ -55,6 +55,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 // Se recarga el usuario desde BD: si fue eliminado o cambio su rol, el cambio aplica de inmediato.
                 UserDetails usuario = userDetailsService.loadUserByUsername(claims.getSubject());
+                if (!usuario.isEnabled()) {
+                    // Cuenta suprimida/desactivada: sus tokens dejan de ser validos de inmediato
+                    throw new UsernameNotFoundException("Cuenta desactivada");
+                }
                 UsernamePasswordAuthenticationToken autenticacion =
                         new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
                 autenticacion.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

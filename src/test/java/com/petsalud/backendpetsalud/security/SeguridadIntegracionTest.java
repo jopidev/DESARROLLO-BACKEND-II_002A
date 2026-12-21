@@ -180,7 +180,7 @@ class SeguridadIntegracionTest {
     void registroFuerzaRolCliente() throws Exception {
         mvc.perform(post("/api/auth/registro").contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("email", "nuevo@petsalud.cl", "password", "Segura#2025",
-                                "nombre", "Nuevo", "rol", "GERENTE"))))
+                                "nombre", "Nuevo", "rol", "GERENTE", "aceptaPoliticaPrivacidad", true))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.rol").value("CLIENTE"))
                 .andExpect(jsonPath("$.password").doesNotExist());

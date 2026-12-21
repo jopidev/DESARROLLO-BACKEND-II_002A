@@ -42,4 +42,12 @@ public class Venta {
             inverseJoinColumns = @JoinColumn(name = "producto_id")
     )
     private List<Producto> productos;
+
+    /** Sucursal donde se realizo la venta (descuenta su stock). */
+    @ManyToOne
+    @JoinColumn(name = "sucursal_id")
+    private Sucursal sucursal;
+
+    /** Puntos de fidelizacion otorgados por esta compra (1 punto por cada $100). */
+    private Integer puntosOtorgados;
 }

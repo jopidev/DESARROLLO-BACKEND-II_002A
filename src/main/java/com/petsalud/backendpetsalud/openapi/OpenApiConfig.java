@@ -42,10 +42,15 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("API Backend Clinica Veterinaria PetSalud")
-                        .version("v1.2.0")
+                        .version("v2.0.0")
                         .description("""
                                 API REST de la Clinica Veterinaria PetSalud: mascotas, citas, expedientes medicos, \
-                                productos, ventas, recompensas y notificaciones.
+                                productos, inventario por sucursal, pedidos a proveedores, ventas, recompensas, \
+                                notificaciones, reportes y derechos de privacidad del titular.
+
+                                **Procesos automaticos:** recordatorios diarios de citas, vacunas y controles; \
+                                revision horaria de stock con pedidos automaticos a proveedores; puntos de \
+                                fidelizacion por compras y servicios.
 
                                 **Autenticacion:** obtenga un token con `POST /api/auth/login` y presione **Authorize** \
                                 para enviarlo como `Bearer <token>`.
@@ -75,10 +80,13 @@ public class OpenApiConfig {
                         new Tag().name("Citas").description("Agendamiento y seguimiento de citas medicas"),
                         new Tag().name("Expedientes medicos").description("Diagnosticos, tratamientos y observaciones"),
                         new Tag().name("Productos").description("Catalogo e inventario de productos"),
+                        new Tag().name("Inventario").description("Stock por sucursal en tiempo real y pedidos automaticos a proveedores"),
                         new Tag().name("Ventas").description("Registro de ventas y detalle de productos"),
                         new Tag().name("Recompensas").description("Puntos de fidelizacion acumulados"),
                         new Tag().name("Notificaciones").description("Mensajes personalizados para clientes"),
                         new Tag().name("Usuarios").description("Perfiles y administracion de usuarios"),
+                        new Tag().name("Privacidad").description("Derechos del titular: acceso, consentimiento y supresion (Ley 19.628 / 21.719)"),
+                        new Tag().name("Reportes").description("Productos y servicios mas demandados y tendencias de compra (GERENTE)"),
                         new Tag().name("Auditoria").description("Monitoreo de eventos de seguridad (GERENTE)")));
     }
 
